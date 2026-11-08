@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin Product — OKTA/9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e2e4e8;
+  --card:#fff;
+  --ink:#111;
+  --mute:#7b7e84;
+  --chip:#eceef1;
+  --line:#b9bcc2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{
+  color:var(--ink);
+  font-family:"IBM Plex Mono",monospace;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* Artboard 1500 x 1000 */
+#art{
+  position:absolute;
+  width:1500px;
+  height:1000px;
+  transform-origin:0 0;
+  overflow:hidden;
+}
+
+/* Header */
+#logo{
+  position:absolute;
+  left:28px;
+  top:18px;
+  font-family:"Inter Tight",sans-serif;
+  font-weight:500;
+  font-size:27px;
+  letter-spacing:-.01em;
+}
+#crumb{
+  position:absolute;
+  left:28px;
+  top:54px;
+  font-size:11px;
+  letter-spacing:.03em;
+  color:var(--mute);
+}
+
+.pill{
+  height:35px;
+  padding:0 17px;
+  background:#fff;
+  border-radius:4px;
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  white-space:nowrap;
+  display:inline-grid;
+  place-items:center;
+  clip-path:polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition:background .2s;
+}
+.pill:hover{background:#f6f6f7}
+
+#nav{
+  position:absolute;
+  left:50%;
+  top:16px;
+  transform:translateX(-50%);
+  display:flex;
+  gap:6px;
+}
+
+#acct{
+  position:absolute;
+  right:28px;
+  top:16px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#bagPill{
+  position:relative;
+}
+#count.bump{
+  animation:bagBump .5s cubic-bezier(.3,1.8,.5,1);
+}
+@keyframes bagBump{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.4) translateY(-6px);color:#b3121b}
+  100%{transform:scale(1)}
+}
+
+/* Stage & Turntable */
+#stage{
+  position:absolute;
+  left:480px;
+  top:70px;
+  width:540px;
+  height:960px;
+  cursor:grab;
+  touch-action:none;
+}
+#stage.grabbing{cursor:grabbing}
+#vid,#cv{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Degree readout */
+#deg{
+  position:absolute;
+  left:50%;
+  bottom:62px;
+  transform:translateX(-50%);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--mute);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.deg-bar{
+  width:120px;
+  height:1px;
+  background:var(--line);
+  position:relative;
+}
+.deg-dot{
+  position:absolute;
+  top:-3px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--ink);
+  transform:translateX(-50%);
+}
+#degVal{color:var(--ink);font-weight:500;min-width:36px}
+
+/* Hotspots */
+.hs{
+  position:absolute;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:rgba(255,255,255,.92);
+  display:grid;
+  place-items:center;
+  font-size:14px;
+  font-weight:700;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+  transform:scale(0);
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1);
+  z-index:20;
+}
+.hs.on{transform:scale(1)}
+.hs::before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  border:1px solid #fff;
+  animation:ping 2.2s infinite;
+}
+@keyframes ping{
+  0%{transform:scale(.6);opacity:1}
+  100%{transform:scale(1.5);opacity:0}
+}
+.tip{
+  position:absolute;
+  top:-10px;
+  width:210px;
+  background:#fff;
+  padding:12px 14px;
+  font-size:11px;
+  line-height:1.45;
+  color:var(--ink);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+  clip-path:inset(0 100% 0 0);
+  transition:clip-path .45s cubic-bezier(.65,0,.25,1);
+  pointer-events:none;
+}
+.tip b{display:block;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.hs:hover .tip{
+  clip-path:inset(0);
+}
+.tip.right{left:30px}
+.tip.left{right:30px}
+
+/* SVG Connectors */
+#lines{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:15;
+}
+#lines path{
+  stroke:#fff;
+  stroke-width:2;
+  fill:none;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  transition:stroke-dashoffset .7s ease;
+}
+#lines.active path{stroke-dashoffset:0}
+
+/* Notched Cards */
+#info{
+  position:absolute;
+  left:18px;
+  top:300px;
+  width:420px;
+  padding:36px 28px 26px 38px;
+  background:#fff;
+  clip-path:polygon(0 0, 130px 0, 140px 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 290px) calc(100% - 8px), calc(100% - 300px) 100%, 10px 100%, 10px 120px, 0 112px);
+  box-shadow:0 12px 36px rgba(0,0,0,.08);
+}
+#info h1{
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  line-height:1.45;
+  margin-bottom:12px;
+}
+.price-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:22px;
+}
+.preorder-tag{
+  font-size:11px;
+  background:var(--chip);
+  padding:2px 6px;
+  border-radius:2px;
+}
+
+/* Accordion */
+.acc-item{border-top:1px solid var(--chip)}
+.acc-btn{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:10px 0;
+  font-size:13px;
+  text-transform:uppercase;
+}
+.acc-body{
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .45s cubic-bezier(.65,0,.25,1);
+  overflow:hidden;
+}
+.acc-item.open .acc-body{grid-template-rows:1fr}
+.acc-inner{
+  font-family:Tinos,serif;
+  font-size:15.5px;
+  line-height:1.38;
+  padding:4px 0 12px;
+  color:#333;
+}
+
+/* Buy Card */
+#buy{
+  position:absolute;
+  left:1105px;
+  top:385px;
+  width:375px;
+  padding:30px 26px 26px;
+  background:#fff;
+  clip-path:polygon(0 8px, 265px 8px, 275px 0, 100% 0, 100% calc(100% - 8px), 300px calc(100% - 8px), 290px 100%, 10px 100%, 10px calc(100% - 40px), 0 calc(100% - 48px));
+  box-shadow:0 12px 36px rgba(0,0,0,.08);
+}
+.size-title{font-size:13px;letter-spacing:.05em;margin-bottom:10px}
+.size-grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-bottom:14px;
+}
+.size-btn{
+  height:36px;
+  background:var(--chip);
+  font-size:13px;
+  position:relative;
+  z-index:2;
+  transition:color .3s;
+}
+.size-btn.active{color:#fff}
+#hl{
+  position:absolute;
+  top:0;
+  height:36px;
+  background:#111;
+  transition:left .45s cubic-bezier(.65,0,.25,1), width .45s cubic-bezier(.65,0,.25,1);
+  z-index:1;
+}
+.model-note{
+  font-size:10.5px;
+  text-transform:uppercase;
+  color:var(--mute);
+  margin-bottom:22px;
+}
+.model-note u{color:var(--ink);cursor:pointer}
+
+.action-row{display:flex;gap:6px;margin-bottom:14px}
+.btn-save{
+  width:62px;
+  height:36px;
+  background:#111;
+  color:#fff;
+  font-size:13px;
+  text-transform:uppercase;
+}
+.btn-preorder{
+  flex:1;
+  height:36px;
+  background:#111;
+  color:#fff;
+  font-size:13px;
+  text-transform:uppercase;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Looks Thumbnails */
+#looks{
+  position:absolute;
+  left:38px;
+  top:790px;
+  display:flex;
+  gap:12px;
+}
+.look-btn{
+  width:56px;
+  height:56px;
+  position:relative;
+  background:#fff;
+  opacity:.7;
+  filter:grayscale(1);
+  transition:all .3s;
+}
+.look-btn.active{
+  opacity:1;
+  filter:none;
+}
+.look-btn.active::after{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  border:2px solid #111;
+}
+.look-btn canvas{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+
+<div id="art">
+  <div id="logo">OKTA/9</div>
+  <div id="crumb">HOME &gt; SHOP &gt; COATS &amp; JACKETS</div>
+
+  <nav id="nav">
+    <button class="pill">Shop</button>
+    <button class="pill">Collections</button>
+    <button class="pill">Explore</button>
+  </nav>
+
+  <div id="acct">
+    <button class="pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10" cy="10" r="7"/><line x1="21" y1="21" x2="15" y2="15"/></svg>
+    </button>
+    <button class="pill">Log in</button>
+    <button class="pill" id="bagPill">Bag / <b id="count">0</b></button>
+  </div>
+
+  <svg id="lines" viewBox="0 0 1500 1000">
+    <path id="line1" d="M438 395H562L592 362H618" pathLength="1" />
+    <path id="line2" d="M1105 600H962L937 478H900" pathLength="1" />
+  </svg>
+
+  <div id="stage">
+    <video id="vid" muted playsinline loop autoplay preload="auto" crossorigin="anonymous" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_112151_ae5c9a8f-07da-4b83-8dd8-47c762a5dfc0.mp4"></video>
+    <canvas id="cv" width="1080" height="1920"></canvas>
+
+    <!-- Hotspots -->
+    <div class="hs" id="hs1" style="left:47%;top:22%">
+      +
+      <div class="tip right">
+        <b>Two-way zip</b>
+        Silver two-way zip with a sculpted pull, up to a tall stand collar.
+      </div>
+    </div>
+    <div class="hs" id="hs2" style="left:38%;top:28.5%">
+      +
+      <div class="tip left">
+        <b>Contour print</b>
+        A topographic map printed edge to edge, so every panel shows a different ridge.
+      </div>
+    </div>
+    <div class="hs" id="hs3" style="left:63%;top:38.5%">
+      +
+      <div class="tip right">
+        <b>Hand-warmer pockets</b>
+        Deep fleece-lined pockets set high for hands-in-pockets wear.
+      </div>
+    </div>
+  </div>
+
+  <div id="deg">
+    <span>DRAG TO ROTATE</span>
+    <div class="deg-bar"><div class="deg-dot" id="degDot"></div></div>
+    <span id="degVal">000°</span>
+  </div>
+
+  <!-- Left Info Card -->
+  <div id="info">
+    <h1>The contour lines<br>metallic puffer</h1>
+    <div class="price-row">
+      <span>€ 1.120</span>
+      <span class="preorder-tag">PRE-ORDER</span>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-item open">
+        <button class="acc-btn"><span>Description</span><span>[−]</span></button>
+        <div class="acc-body"><div class="acc-inner">Oversized puffer jacket in a liquid-silver ripstop, printed all over with a topographic contour map. Stand collar, two-way zip and deep hand-warmer pockets. Boxy, cropped fit.</div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn"><span>Materials</span><span>[+]</span></button>
+        <div class="acc-body"><div class="acc-inner">Shell: 100% recycled nylon with a metallic coating. Fill: 80/20 recycled down. Lining: 100% recycled polyester.</div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn"><span>Size guide</span><span>[+]</span></button>
+        <div class="acc-body"><div class="acc-inner">XS/S: chest 124 cm. M/L: chest 132 cm. XL/2XL: chest 140 cm. Cut wide; take your usual size for the intended volume.</div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn"><span>Packaging</span><span>[+]</span></button>
+        <div class="acc-body"><div class="acc-inner">Folded into a reusable drawstring sack and shipped in a recycled card box. No plastic.</div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn"><span>Shipping &amp; returns</span><span>[+]</span></button>
+        <div class="acc-body"><div class="acc-inner">Pre-orders ship in 4–6 weeks. Free returns within 30 days of delivery.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Buy Card -->
+  <div id="buy">
+    <div class="size-title">SIZE</div>
+    <div class="size-grid">
+      <div id="hl"></div>
+      <button class="size-btn">XS/S</button>
+      <button class="size-btn active">M/L</button>
+      <button class="size-btn">XL/2XL</button>
+    </div>
+    <div class="model-note">Model is 172 cm &amp; wears size M/L. <u>Size guide</u></div>
+
+    <div class="action-row">
+      <button class="btn-save" id="btnSave">SAVE</button>
+      <button class="btn-preorder" id="btnPreorder">PRE-ORDER</button>
+    </div>
+    <div style="font-size:10.5px;color:var(--mute)">Pay in 3 instalments at checkout. <u>Learn more</u></div>
+  </div>
+
+  <!-- Looks front/back -->
+  <div id="looks">
+    <button class="look-btn active" id="lookFront"><canvas id="thumbFront" width="96" height="96"></canvas></button>
+    <button class="look-btn" id="lookBack"><canvas id="thumbBack" width="96" height="96"></canvas></button>
+  </div>
+</div>
+
+<script>
+// Scale Artboard 1500 x 1000
+const art = document.getElementById('art');
+let K = 1;
+function fit() {
+  K = Math.min(window.innerWidth / 1500, window.innerHeight / 1000);
+  art.style.transform = `scale(${K}) translate(-750px,-500px)`;
+  art.style.left = `${window.innerWidth / 2}px`;
+  art.style.top = `${window.innerHeight / 2}px`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+// Turntable interaction
+const stage = document.getElementById('stage');
+const vid = document.getElementById('vid');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const degDot = document.getElementById('degDot');
+const degVal = document.getElementById('degVal');
+const lines = document.getElementById('lines');
+const hsList = [document.getElementById('hs1'), document.getElementById('hs2'), document.getElementById('hs3')];
+
+let ang = 0;
+let vel = 0.05;
+let isDragging = false;
+let startX = 0, lastX = 0, lastT = 0;
+let idleTime = 5;
+let isTweening = false;
+
+// Drag rotation
+stage.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  startX = lastX = e.clientX;
+  lastT = performance.now();
+  stage.classList.add('grabbing');
+  idleTime = 0;
+  isTweening = false;
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastX;
+  ang += -dx / K / 900;
+  ang = (ang % 1 + 1) % 1;
+
+  const now = performance.now();
+  const dt = Math.max(8, now - lastT);
+  const v = (-dx / K / 900) / (dt / 1000);
+  vel = vel * 0.4 + v * 0.6;
+  lastX = e.clientX;
+  lastT = now;
+});
+
+window.addEventListener('pointerup', () => {
+  if (isDragging) {
+    isDragging = false;
+    stage.classList.remove('grabbing');
+    vel = Math.max(-2.5, Math.min(2.5, vel));
+  }
+});
+
+function spinTo(targetAng) {
+  isTweening = true;
+  let startAng = ang;
+  let diff = targetAng - startAng;
+  if (diff > 0.5) diff -= 1;
+  if (diff < -0.5) diff += 1;
+  const endAng = startAng + diff;
+  const dur = 900 + Math.abs(diff) * 900;
+  const t0 = performance.now();
+
+  function tweenStep(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    ang = (startAng + diff * ease + 1) % 1;
+    if (p < 1 && isTweening) {
+      requestAnimationFrame(tweenStep);
+    } else {
+      isTweening = false;
+      ang = (targetAng + 1) % 1;
+    }
+  }
+  requestAnimationFrame(tweenStep);
+}
+
+// Animation loop
+let lastFrameTime = performance.now();
+function loop(now) {
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  if (!isDragging && !isTweening) {
+    idleTime += dt;
+    const targetVel = idleTime > 3 ? 0.045 : 0;
+    const rate = idleTime > 3 ? 0.8 : 2.2;
+    vel += (targetVel - vel) * Math.min(1, dt * rate);
+    ang = (ang + vel * dt + 1) % 1;
+  }
+
+  // Update video sync
+  if (vid.duration) {
+    vid.currentTime = ang * vid.duration;
+  }
+
+  // Update Degree readout
+  const deg = Math.round(ang * 360);
+  degVal.textContent = `${String(deg).padStart(3, '0')}°`;
+  degDot.style.left = `${ang * 100}%`;
+
+  // Hotspots trigger (facing front: within +-3.5% of a turn, not dragging, |vel| < 0.02)
+  const isFront = (ang < 0.035 || ang > 0.965) && !isDragging && Math.abs(vel) < 0.02;
+  hsList.forEach((hs, idx) => {
+    if (isFront) {
+      setTimeout(() => hs.classList.add('on'), idx * 80);
+    } else {
+      hs.classList.remove('on');
+    }
+  });
+
+  if (isFront) {
+    lines.classList.add('active');
+  } else {
+    lines.classList.remove('active');
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// Accordion
+document.querySelectorAll('.acc-item').forEach(item => {
+  const btn = item.querySelector('.acc-btn');
+  btn.addEventListener('click', () => {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.acc-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.acc-btn span:last-child').textContent = '[+]';
+    });
+    if (!isOpen) {
+      item.classList.add('open');
+      btn.querySelector('span:last-child').textContent = '[−]';
+    }
+  });
+});
+
+// Size selection highlight
+const sizeBtns = document.querySelectorAll('.size-btn');
+const hl = document.getElementById('hl');
+function updateSizeHighlight(btn) {
+  hl.style.left = `${btn.offsetLeft}px`;
+  hl.style.width = `${btn.offsetWidth}px`;
+}
+sizeBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    sizeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateSizeHighlight(btn);
+  });
+});
+updateSizeHighlight(sizeBtns[1]);
+
+// Save toggle
+const btnSave = document.getElementById('btnSave');
+btnSave.addEventListener('click', () => {
+  btnSave.textContent = btnSave.textContent === 'SAVE' ? 'SAVED' : 'SAVE';
+  btnSave.style.background = btnSave.textContent === 'SAVED' ? '#3a3d44' : '#111';
+});
+
+// Pre-order & Add to Bag Animation
+const btnPreorder = document.getElementById('btnPreorder');
+const countEl = document.getElementById('count');
+let bagCount = 0;
+btnPreorder.addEventListener('click', () => {
+  btnPreorder.textContent = 'ADDED TO BAG';
+  setTimeout(() => { btnPreorder.textContent = 'PRE-ORDER'; }, 1800);
+
+  // Flying card to bag
+  const card = document.createElement('div');
+  card.style.position = 'absolute';
+  card.style.width = '60px';
+  card.style.height = '80px';
+  card.style.background = '#fff';
+  card.style.borderRadius = '4px';
+  card.style.boxShadow = '0 8px 24px rgba(0,0,0,.2)';
+  card.style.left = '1120px';
+  card.style.top = '580px';
+  card.style.zIndex = '99';
+  art.appendChild(card);
+
+  const anim = card.animate([
+    { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+    { transform: 'translate(100px, -300px) scale(0.8) rotate(-8deg)', offset: 0.5 },
+    { transform: 'translate(280px, -550px) scale(0.18) rotate(-14deg)', opacity: 0 }
+  ], {
+    duration: 900,
+    easing: 'cubic-bezier(.5,0,.3,1)',
+    fill: 'forwards'
+  });
+
+  anim.onfinish = () => {
+    card.remove();
+    bagCount++;
+    countEl.textContent = bagCount;
+    countEl.classList.add('bump');
+    setTimeout(() => countEl.classList.remove('bump'), 500);
+  };
+});
+
+// Look buttons
+document.getElementById('lookFront').addEventListener('click', () => {
+  document.getElementById('lookFront').classList.add('active');
+  document.getElementById('lookBack').classList.remove('active');
+  spinTo(0);
+});
+document.getElementById('lookBack').addEventListener('click', () => {
+  document.getElementById('lookBack').classList.add('active');
+  document.getElementById('lookFront').classList.remove('active');
+  spinTo(0.5);
+});
+</script>
+</body>
+</html>
