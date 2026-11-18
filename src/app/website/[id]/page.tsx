@@ -39,7 +39,8 @@ export default function WebsiteDetailPage() {
     template.demoType === 'offcut-atelier' ||
     template.demoType === 'virtual-fit' ||
     template.demoType === 'spin-product' ||
-    template.demoType === 'try-the-look';
+    template.demoType === 'try-the-look' ||
+    template.demoType === 'novu-london';
 
   const demoMap: Record<string, string> = {
     'maison-vell': '/demos/maison-vell.html',
@@ -47,7 +48,8 @@ export default function WebsiteDetailPage() {
     'offcut-atelier': '/demos/offcut-atelier.html',
     'virtual-fit': '/demos/virtual-fit.html',
     'spin-product': '/demos/spin-product.html',
-    'try-the-look': '/demos/try-the-look.html'
+    'try-the-look': '/demos/try-the-look.html',
+    'novu-london': '/demos/novu-london.html'
   };
   const demoUrl = demoMap[template.demoType] || '/demos/maison-vell.html';
 

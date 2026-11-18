@@ -17,6 +17,7 @@ interface AppContextType {
   switchRole: (role: 'customer' | 'admin') => void;
   currency: 'VND' | 'USD';
   toggleCurrency: () => void;
+  setCurrency: (c: 'VND' | 'USD') => void;
   formatPrice: (vnd: number, usd?: number) => string;
   
   templates: WebsiteTemplate[];
@@ -244,6 +245,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         switchRole,
         currency,
         toggleCurrency,
+        setCurrency: (c: 'VND' | 'USD') => {
+          setCurrency(c);
+          if (typeof window !== 'undefined') localStorage.setItem('nectarline_currency', c);
+        },
         formatPrice,
         templates,
         addTemplate,

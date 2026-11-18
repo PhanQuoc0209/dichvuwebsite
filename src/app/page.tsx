@@ -11,7 +11,7 @@ import {
   ArrowRight, ArrowUpRight, Sparkles, Monitor, Smartphone, 
   Layers, CheckCircle2, Shield, Zap, TrendingUp, Compass, 
   ExternalLink, ChevronDown, Check, Star, Gift, Phone, Code2, 
-  ShoppingBag, Calendar, HelpCircle 
+  ShoppingBag, Calendar, HelpCircle, Lock, Eye 
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -282,92 +282,134 @@ export default function HomePage() {
 
         {/* Grid of Templates with "Xem mẫu" and "Chọn mẫu này" */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredTemplates.map((item) => (
-            <div
-              key={item.id}
-              className="glass-card rounded-3xl overflow-hidden border border-[var(--line)] flex flex-col group"
-            >
-              {/* Scaled Live Web Screen Preview */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-black/40">
-                <MiniLiveWebScreen
-                  demoUrl={item.demoUrl}
-                  fallbackImage={item.previewImage}
-                  title={item.name}
-                  is360Video={item.demoType === 'spin-product' && !item.demoUrl}
-                />
-                <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0d0830]/85 text-[var(--ink)] backdrop-blur-md border border-white/10">
-                    {item.category}
-                  </span>
-                  {item.badgeText && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--peri)]/90 text-white backdrop-blur-md shadow-sm">
-                      {item.badgeText}
+          {featuredTemplates.map((item) => {
+            const isInteractive = [
+              'maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit',
+              'spin-product', 'try-the-look', 'novu-london'
+            ].includes(item.demoType);
+            const displayDomain = item.domainPreview || `${item.slug}.mrweb.vn`;
+
+            return (
+              <div
+                key={item.id}
+                className="glass-card rounded-3xl overflow-hidden border border-white/10 flex flex-col group transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--peri-2)]/60 hover:shadow-[0_16px_40px_rgba(111,120,255,0.22)] bg-[#0d0830]/85"
+              >
+                {/* Browser Window Mockup (mrweb.vn iScreen style) */}
+                <div className="relative overflow-hidden bg-black/50 border-b border-white/10">
+                  {/* Browser Bar (sBar) with macOS Dots and Domain Name */}
+                  <div className="h-6 px-3 bg-[#130b42] border-b border-white/10 flex items-center justify-between select-none">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    </div>
+                    <div className="px-2 py-0.5 rounded bg-black/40 border border-white/10 flex items-center gap-1 text-[9px] font-mono text-[var(--ink-2)] truncate max-w-[150px]">
+                      <Lock className="w-2.5 h-2.5 text-[var(--accent-mint)] shrink-0" />
+                      <span className="truncate">{displayDomain}</span>
+                    </div>
+                    <span className="text-[9px] font-mono text-[var(--ink-3)] uppercase">
+                      {isInteractive ? '3D' : 'WEB'}
                     </span>
-                  )}
-                  {item.demoUrl && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-white backdrop-blur-md shadow-sm flex items-center gap-1">
-                      <Sparkles className="w-2.5 h-2.5 text-white" />
-                      <span>3D Live</span>
-                    </span>
-                  )}
+                  </div>
+
+                  {/* Scaled Live Web Screen Preview */}
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <MiniLiveWebScreen
+                      demoUrl={item.demoUrl}
+                      fallbackImage={item.previewImage}
+                      title={item.name}
+                      is360Video={item.demoType === 'spin-product' && !item.demoUrl}
+                    />
+
+                    <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
+                      {item.sku && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-black/80 text-white backdrop-blur-md border border-white/15">
+                          {item.sku}
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0d0830]/85 text-[var(--ink)] backdrop-blur-md border border-white/10">
+                        {item.category}
+                      </span>
+                      {item.badgeText && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--peri)]/90 text-white backdrop-blur-md shadow-sm font-semibold">
+                          {item.badgeText}
+                        </span>
+                      )}
+                      {item.demoUrl && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-white backdrop-blur-md shadow-sm flex items-center gap-1 font-semibold">
+                          <Sparkles className="w-2.5 h-2.5 text-white" />
+                          <span>3D Live</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Hover overlay with 2 action buttons */}
+                    <div className="absolute inset-0 bg-[#0d0830]/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3 backdrop-blur-sm z-20">
+                      <button
+                        onClick={() => openLiveDemo(item)}
+                        className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold border border-white/30 transition-all flex items-center gap-1 shadow-lg"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Xem mẫu</span>
+                      </button>
+                      <button
+                        onClick={() => openCheckout(item, 'purchase')}
+                        className="px-3.5 py-1.5 rounded-lg bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white text-xs font-semibold shadow-lg shadow-[var(--peri)]/40 transition-all flex items-center gap-1"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>Chọn mẫu</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Hover overlay with 2 action buttons */}
-                <div className="absolute inset-0 bg-[#0d0830]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3 backdrop-blur-sm z-20">
-                  <button
-                    onClick={() => openLiveDemo(item)}
-                    className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium border border-white/20 transition-colors flex items-center gap-1"
-                  >
-                    <Monitor className="w-3 h-3" />
-                    <span>Xem mẫu</span>
-                  </button>
-                  <button
-                    onClick={() => openCheckout(item, 'purchase')}
-                    className="px-3 py-1.5 rounded-lg bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white text-xs font-semibold shadow-md transition-colors"
-                  >
-                    <span>Chọn mẫu</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Card Content */}
-              <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
-                <div>
-                  <h3 className="text-sm font-medium text-white group-hover:text-[var(--peri-2)] transition-colors truncate">
-                    {item.name}
-                  </h3>
-                  <p className="text-[11px] text-[var(--ink-3)] line-clamp-1 mt-0.5">
-                    {item.tagline}
-                  </p>
-                </div>
-
-                {/* Pricing & 2 Buttons */}
-                <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between">
+                {/* Card Content */}
+                <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
                   <div>
-                    <span className="text-[10px] text-[var(--ink-3)] block font-mono">Giá sở hữu</span>
-                    <span className="text-sm font-mono font-semibold text-[var(--accent-mint)]">
-                      {formatPrice(item.priceVND, item.purchasePrice)}
-                    </span>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)] mb-1">
+                      <span>{item.sku || `#${item.id.slice(-3)}`}</span>
+                      <div className="flex items-center gap-1 text-amber-300">
+                        <Star className="w-3 h-3 fill-amber-300" />
+                        <span>{item.rating}</span>
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-semibold text-white group-hover:text-[var(--peri-2)] transition-colors truncate">
+                      {item.name}
+                    </h3>
+                    <p className="text-[11px] text-[var(--ink-2)] line-clamp-1 mt-0.5">
+                      {item.tagline}
+                    </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => openLiveDemo(item)}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-[var(--ink-2)] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10"
-                    >
-                      Demo
-                    </button>
-                    <button
-                      onClick={() => openCheckout(item, 'purchase')}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white shadow-sm"
-                    >
-                      Chọn mẫu này
-                    </button>
+                  {/* Pricing & 2 Buttons */}
+                  <div className="pt-2.5 border-t border-white/10 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-[var(--ink-3)] block font-mono">Giá trọn gói</span>
+                      <span className="text-sm font-mono font-bold text-[var(--accent-mint)]">
+                        {formatPrice(item.priceVND, item.purchasePrice)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => openLiveDemo(item)}
+                        className="p-1.5 rounded-lg text-[11px] text-[var(--ink-2)] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+                        title="Xem thử"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => openCheckout(item, 'purchase')}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white shadow-sm"
+                      >
+                        Chọn mẫu
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

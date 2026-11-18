@@ -160,7 +160,8 @@ export default function LiveDemoModal() {
               tpl.demoType === 'offcut-atelier' ||
               tpl.demoType === 'virtual-fit' ||
               tpl.demoType === 'spin-product' ||
-              tpl.demoType === 'try-the-look') && (() => {
+              tpl.demoType === 'try-the-look' ||
+              tpl.demoType === 'novu-london') && (() => {
               const demoMap: Record<string, { url: string; hint: string }> = {
                 'maison-vell': {
                   url: '/demos/maison-vell.html',
@@ -185,6 +186,10 @@ export default function LiveDemoModal() {
                 'try-the-look': {
                   url: '/demos/try-the-look.html',
                   hint: 'Nike Runway 3D: Vòng xoay người mẫu 3D ring, tự động chuyển 5s, mua trọn bộ đồ'
+                },
+                'novu-london': {
+                  url: '/demos/novu-london.html',
+                  hint: 'Digital Couture: Scroll video xoay 360° quanh Fennec Fox 3D, phím Space nhảy Novubar'
                 }
               };
               const item = demoMap[tpl.demoType] || { url: '/demos/maison-vell.html', hint: 'Tương tác trực tiếp' };

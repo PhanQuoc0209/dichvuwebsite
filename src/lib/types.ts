@@ -9,7 +9,12 @@ export type WebsiteCategory =
   | 'Education'
   | 'Real Estate'
   | 'Landing Page'
-  | 'Web App & Phần Mềm';
+  | 'Web App & Phần Mềm'
+  | 'Thủ công & Quà tặng'
+  | 'Công nghệ & Điện máy'
+  | 'Nội thất & Gia dụng'
+  | 'Thể thao & Dịch vụ'
+  | 'Sức khỏe & Yến sào';
 
 export interface WebsiteTemplate {
   id: string;
@@ -40,7 +45,13 @@ export interface WebsiteTemplate {
   accentColor: string;
   badgeText?: string;
   demoUrl?: string;
-  demoType: 'restaurant' | 'ecommerce' | 'corporate' | 'portfolio' | 'hotel' | 'beauty' | 'realestate' | 'saas' | 'maison-vell' | 'offcut' | 'offcut-atelier' | 'virtual-fit' | 'spin-product' | 'try-the-look';
+  sku?: string;
+  domainPreview?: string;
+  discountPercent?: number;
+  isNew?: boolean;
+  isSale?: boolean;
+  templateType?: 'Multi Page' | 'One Page' | 'Landing Page' | '3D Interactive';
+  demoType: 'restaurant' | 'ecommerce' | 'corporate' | 'portfolio' | 'hotel' | 'beauty' | 'realestate' | 'saas' | 'maison-vell' | 'offcut' | 'offcut-atelier' | 'virtual-fit' | 'spin-product' | 'try-the-look' | 'novu-london';
 }
 
 export interface WebsitePackage {

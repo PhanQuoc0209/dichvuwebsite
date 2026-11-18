@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novu® London — High-Fashion Novus</title>
+<meta name="description" content="Fully 3D fashion characters, ready to redesign digital couture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9e6e1;
+  --ink:#0b0b0b;
+  --mute:#77736d;
+  --pill:rgba(255,255,255,.42);
+  --line:rgba(11,11,11,.14);
+  --accent:#ff5a1f;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --vw:100vw;
+  --u:calc(var(--vw)/1440);
+  --n:min(calc(var(--vw)/1440), calc(100svh/760));
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Archivo",system-ui,sans-serif;
+  font-stretch:112%;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* Film grain */
+.grain{
+  position:fixed;
+  inset:-50%;
+  width:200%;
+  height:200%;
+  z-index:60;
+  pointer-events:none;
+  opacity:.07;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}
+  20%{transform:translate(-3%,2%)}
+  40%{transform:translate(2%,-4%)}
+  60%{transform:translate(-4%,-1%)}
+  80%{transform:translate(3%,3%)}
+  100%{transform:translate(0,0)}
+}
+
+/* Vignette */
+.vignette{
+  position:fixed;
+  inset:0;
+  z-index:59;
+  pointer-events:none;
+  box-shadow:inset 0 0 calc(220*var(--n)) rgba(60,52,44,.22);
+}
+
+/* Fixed Top Nav */
+.top-nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:calc(66*var(--n));
+  z-index:40;
+  pointer-events:none;
+}
+.top-nav>*{pointer-events:auto}
+
+.nav-pill{
+  position:absolute;
+  height:calc(50*var(--n));
+  border-radius:999px;
+  background:var(--pill);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;
+  align-items:center;
+  cursor:pointer;
+  transition:background .3s var(--ease), opacity .4s var(--ease), transform .4s var(--ease);
+}
+.nav-pill:hover{background:rgba(255,255,255,.75)}
+
+.pill-trailer{
+  left:calc(53*var(--n));
+  top:calc(8*var(--n));
+  width:calc(178*var(--n));
+  padding:0 calc(9*var(--n)) 0 calc(24*var(--n));
+  justify-content:space-between;
+}
+.pill-trailer span{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;
+  font-stretch:108%;
+  font-size:calc(13*var(--n));
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+}
+.pill-icon{
+  width:calc(32*var(--n));
+  height:calc(32*var(--n));
+  border-radius:50%;
+  background:var(--ink);
+  display:grid;
+  place-items:center;
+  transition:all .45s var(--ease);
+}
+.nav-pill:hover .pill-icon{
+  background:var(--accent);
+  transform:rotate(90deg) scale(1.08);
+}
+.pill-icon svg{display:block}
+
+.nav-label{
+  position:absolute;
+  left:calc(463*var(--n));
+  top:calc(22*var(--n));
+  font-size:calc(14.5*var(--n));
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mute);
+  transition:opacity .4s var(--ease), transform .4s var(--ease);
+}
+
+.pill-market{
+  right:calc(127*var(--n));
+  top:calc(8*var(--n));
+  width:calc(227*var(--n));
+  padding:0 calc(9*var(--n)) 0 calc(24*var(--n));
+  justify-content:space-between;
+}
+.pill-market span{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;
+  font-stretch:108%;
+  font-size:calc(13*var(--n));
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+}
+
+.btn-menu{
+  position:absolute;
+  right:calc(55*var(--n));
+  top:calc(8*var(--n));
+  width:calc(50*var(--n));
+  height:calc(50*var(--n));
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 6px 24px rgba(0,0,0,.06);
+  display:grid;
+  place-items:center;
+  transition:transform .3s var(--ease);
+  z-index:42;
+}
+.btn-menu:hover{transform:scale(1.08)}
+.menu-bars{
+  width:calc(16*var(--n));
+  height:calc(12*var(--n));
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+}
+.menu-bars span{
+  display:block;
+  width:100%;
+  height:2px;
+  background:var(--ink);
+  border-radius:1px;
+  transition:all .35s var(--ease);
+}
+.btn-menu.open .menu-bars span:nth-child(1){transform:translateY(calc(5*var(--n))) rotate(45deg)}
+.btn-menu.open .menu-bars span:nth-child(2){opacity:0;transform:scaleX(0)}
+.btn-menu.open .menu-bars span:nth-child(3){transform:translateY(calc(-5*var(--n))) rotate(-45deg)}
+
+.mini-logo{
+  position:absolute;
+  left:calc(53*var(--n));
+  top:calc(18*var(--n));
+  font-family:"Outfit",sans-serif;
+  font-weight:600;
+  font-size:calc(30*var(--n));
+  letter-spacing:-.02em;
+  opacity:0;
+  transform:translateY(-8px);
+  transition:all .4s var(--ease);
+}
+.mini-logo sup{font-size:.45em;vertical-align:super}
+
+body.scrolled .pill-trailer,
+body.scrolled .nav-label,
+body.scrolled .pill-market{
+  opacity:0;
+  transform:translateY(-10px);
+  pointer-events:none;
+}
+body.scrolled .mini-logo{
+  opacity:1;
+  transform:none;
+}
+
+/* Fullscreen Menu Overlay */
+.menu-overlay{
+  position:fixed;
+  inset:0;
+  z-index:35;
+  background:rgba(233,230,225,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 calc(53*var(--n));
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s var(--ease);
+}
+.menu-overlay.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.menu-links{
+  display:flex;
+  flex-direction:column;
+  gap:calc(28*var(--n));
+}
+.menu-link{
+  font-family:"Archivo",sans-serif;
+  font-weight:900;
+  font-stretch:125%;
+  font-size:max(40px, calc(88*var(--n)));
+  line-height:1;
+  letter-spacing:-.03em;
+  text-transform:uppercase;
+  transition:color .25s var(--ease), transform .6s var(--ease), opacity .6s var(--ease);
+  transform:translateY(30px);
+  opacity:0;
+}
+.menu-link:hover{color:var(--accent)}
+.menu-link span{
+  font-size:.18em;
+  font-weight:500;
+  letter-spacing:.2em;
+  margin-right:.6em;
+  color:var(--mute);
+}
+.menu-overlay.open .menu-link{
+  transform:none;
+  opacity:1;
+}
+.menu-overlay.open .menu-link:nth-child(1){transition-delay:0s}
+.menu-overlay.open .menu-link:nth-child(2){transition-delay:.06s}
+.menu-overlay.open .menu-link:nth-child(3){transition-delay:.12s}
+
+/* Fixed Bottom Bar */
+.bottom-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:calc(100*var(--n));
+  z-index:40;
+  pointer-events:none;
+  transition:opacity .5s var(--ease), transform .5s var(--ease);
+}
+.bottom-bar>*{pointer-events:auto}
+body.at-end .bottom-bar{
+  opacity:0;
+  transform:translateY(20px);
+  pointer-events:none;
+}
+
+.pill-roadmap{
+  position:absolute;
+  left:calc(53*var(--n));
+  bottom:calc(22*var(--n));
+  width:calc(188*var(--n));
+  height:calc(50*var(--n));
+  padding:0 calc(9*var(--n)) 0 calc(24*var(--n));
+  border-radius:999px;
+  background:var(--pill);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  transition:background .3s var(--ease);
+}
+.pill-roadmap:hover{background:rgba(255,255,255,.75)}
+.pill-roadmap span{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;
+  font-stretch:108%;
+  font-size:calc(13*var(--n));
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+}
+
+.btn-fox{
+  position:absolute;
+  left:calc(261*var(--n));
+  bottom:calc(22*var(--n));
+  width:calc(52*var(--n));
+  height:calc(52*var(--n));
+  border-radius:50%;
+  background:var(--pill);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:all .3s var(--ease);
+}
+.btn-fox:hover{transform:rotate(-12deg) scale(1.06)}
+.fox-glyph{width:calc(26*var(--n));height:calc(26*var(--n))}
+
+.switch-group{
+  position:absolute;
+  left:50%;
+  bottom:calc(32*var(--n));
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:calc(12*var(--n));
+  user-select:none;
+}
+.switch-hint{
+  font-size:calc(10*var(--n));
+  font-weight:600;
+  letter-spacing:.12em;
+  color:#fff;
+  opacity:.85;
+}
+.novubar-btn{
+  height:calc(32*var(--n));
+  padding:0 calc(36*var(--n));
+  background:var(--ink);
+  color:#fff;
+  border-radius:4px;
+  font-family:"Archivo",sans-serif;
+  font-weight:700;
+  font-stretch:112%;
+  font-size:calc(13*var(--n));
+  letter-spacing:.08em;
+  display:grid;
+  place-items:center;
+  box-shadow:0 calc(3*var(--n)) 0 #000, 0 calc(6*var(--n)) 14px rgba(0,0,0,.18);
+  transition:transform .1s, box-shadow .1s;
+  cursor:pointer;
+}
+.novubar-btn.hit{
+  transform:translateY(calc(3*var(--n)));
+  box-shadow:0 0 0 #000, 0 calc(2*var(--n)) 8px rgba(0,0,0,.2);
+}
+
+.fashion-index{
+  position:absolute;
+  left:calc(1111*var(--n));
+  bottom:calc(40*var(--n));
+  font-size:calc(13.5*var(--n));
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  position:relative;
+  cursor:pointer;
+}
+.fashion-index::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-2px;
+  width:0;
+  height:1.5px;
+  background:currentColor;
+  transition:width .45s var(--ease);
+}
+.fashion-index:hover::after{width:100%}
+.fashion-index svg{transition:transform .3s var(--ease)}
+.fashion-index:hover svg{transform:translate(2px, -2px)}
+
+.nav-dots{
+  position:absolute;
+  right:calc(58*var(--n));
+  bottom:calc(43*var(--n));
+  display:flex;
+  gap:calc(4*var(--n));
+}
+.nav-dots span{
+  display:block;
+  width:calc(3.5*var(--n));
+  height:calc(3.5*var(--n));
+  border-radius:50%;
+  background:var(--ink);
+  animation:dotBlink 1.8s infinite ease-in-out;
+}
+.nav-dots span:nth-child(1){animation-delay:0s}
+.nav-dots span:nth-child(2){animation-delay:.12s}
+.nav-dots span:nth-child(3){animation-delay:.24s}
+.nav-dots span:nth-child(4){animation-delay:.36s}
+.nav-dots span:nth-child(5){animation-delay:.48s}
+@keyframes dotBlink{
+  0%,100%{opacity:1}
+  50%{opacity:.2}
+}
+
+/* Stage: Hero + Story share one background */
+.stage{
+  position:relative;
+  width:100%;
+}
+
+/* Sticky Scene Layer */
+.scene{
+  position:sticky;
+  top:0;
+  height:100svh;
+  margin-bottom:-100svh;
+  overflow:hidden;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .9s var(--ease);
+}
+body.scene-on .scene{opacity:1}
+
+.scene-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.scene-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+}
+body.video-fallback .scene-video{display:block}
+
+/* Hero Section */
+.hero{
+  position:relative;
+  height:100svh;
+  min-height:520px;
+  overflow:hidden;
+  z-index:1;
+  background:transparent;
+}
+.frame-box{
+  position:relative;
+  width:100%;
+  height:max(calc(900*var(--u)), 100%);
+  margin:0 auto;
+}
+
+.wordmark{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  pointer-events:none;
+  user-select:none;
+  will-change:transform;
+}
+.wm-part{
+  position:absolute;
+  font-family:"Archivo",sans-serif;
+  font-weight:650;
+  font-size:calc(177*var(--u));
+  line-height:1;
+  white-space:nowrap;
+  display:flex;
+}
+.wm-novu{
+  left:calc(53*var(--u));
+  top:calc(72.3*var(--u));
+  font-stretch:107%;
+}
+.wm-reg{
+  position:absolute;
+  left:calc(533*var(--u));
+  top:calc(103*var(--u));
+  width:calc(70*var(--u));
+  height:calc(70*var(--u));
+}
+.wm-reg svg{width:100%;height:100%;display:block}
+.wm-london{
+  left:calc(650*var(--u));
+  top:calc(72.3*var(--u));
+  font-stretch:100%;
+}
+.char-span{
+  display:inline-block;
+  will-change:transform, opacity;
+}
+
+.copy-block{
+  position:absolute;
+  font-family:"Archivo",sans-serif;
+  font-weight:600;
+  font-stretch:104%;
+  font-size:calc(16.5*var(--u));
+  line-height:1.22;
+  text-transform:uppercase;
+  letter-spacing:-.005em;
+  color:var(--ink);
+}
+.copy-block-1{
+  top:calc(298*var(--u));
+  left:calc(53*var(--u));
+}
+.copy-block-2{
+  top:calc(298*var(--u));
+  left:calc(339*var(--u));
+}
+.copy-line{
+  overflow:hidden;
+  display:block;
+}
+.copy-line-inner{
+  display:block;
+  will-change:transform, opacity;
+}
+.bold-850{font-weight:850}
+
+.tag-badge{
+  position:absolute;
+  left:calc(1022*var(--u));
+  top:calc(596*var(--u));
+  font-size:calc(13.5*var(--u));
+  font-weight:600;
+  letter-spacing:.08em;
+  display:inline-flex;
+  align-items:center;
+  gap:calc(10*var(--u));
+}
+.tag-arrow{
+  width:calc(46*var(--u));
+  height:calc(8*var(--u));
+}
+.tag-arrow path{
+  stroke:var(--ink);
+  stroke-width:1.3;
+  fill:none;
+  stroke-dasharray:46;
+  animation:arrowDraw 2.4s cubic-bezier(.6,0,.2,1) infinite 1.6s;
+}
+@keyframes arrowDraw{
+  0%{stroke-dashoffset:46}
+  45%{stroke-dashoffset:0}
+  75%{stroke-dashoffset:0}
+  100%{stroke-dashoffset:-46}
+}
+
+.hero-still{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+}
+
+/* Story Section */
+.story{
+  position:relative;
+  height:300svh;
+  z-index:1;
+}
+.story-stick{
+  position:sticky;
+  top:0;
+  height:100svh;
+  overflow:hidden;
+}
+
+.story-panel{
+  position:absolute;
+  top:calc(262*var(--u));
+  left:calc(140*var(--u));
+  width:calc(600*var(--u));
+  opacity:0;
+  pointer-events:none;
+  transition:left .6s var(--ease), opacity .3s var(--ease);
+}
+.story-panel.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.panel-label{
+  font-size:calc(11*var(--u));
+  letter-spacing:.35em;
+  color:var(--mute);
+  font-weight:500;
+  font-stretch:125%;
+  text-transform:uppercase;
+  display:block;
+  transition:transform .5s var(--ease);
+}
+.panel-heading{
+  margin-top:calc(30*var(--u));
+  font-family:"Archivo",sans-serif;
+  font-weight:900;
+  font-stretch:125%;
+  font-size:calc(40*var(--u));
+  line-height:.92;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+}
+.panel-heading span{
+  display:block;
+  overflow:hidden;
+  padding-bottom:.04em;
+}
+.panel-heading span i{
+  font-style:normal;
+  display:block;
+  transition:transform .6s var(--ease);
+}
+.panel-para{
+  margin-top:calc(22*var(--u));
+  font-size:calc(15.5*var(--u));
+  line-height:1.36;
+  color:#55514b;
+  font-stretch:108%;
+  font-weight:450;
+  max-width:calc(330*var(--u));
+  transition:transform .6s var(--ease);
+}
+.panel-para mark{
+  background:none;
+  color:var(--accent);
+  font-weight:600;
+}
+
+/* Story Progress Dashes */
+.story-dashes{
+  position:absolute;
+  left:calc(140*var(--u));
+  top:calc(560*var(--u));
+  display:flex;
+  gap:calc(8*var(--u));
+  transition:left .6s var(--ease), opacity .4s var(--ease);
+}
+.dash-track{
+  width:calc(46*var(--u));
+  height:2px;
+  background:var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.dash-fill{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:100%;
+  background:var(--ink);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .15s linear;
+}
+
+/* Partners Section */
+.partners{
+  position:relative;
+  padding-top:calc(56*var(--n));
+  background:linear-gradient(180deg, #e9e6e1 0%, #f1efec 60%, #f4f3f1 100%);
+  z-index:2;
+  overflow:hidden;
+}
+.partners-head{
+  padding-left:calc(50*var(--n));
+}
+.partners-label{
+  font-size:calc(11*var(--n));
+  letter-spacing:.35em;
+  color:var(--mute);
+  font-weight:500;
+  font-stretch:125%;
+  text-transform:uppercase;
+  display:block;
+}
+.partners-heading{
+  margin-top:calc(10*var(--n));
+  font-family:"Archivo",sans-serif;
+  font-weight:900;
+  font-stretch:125%;
+  font-size:calc(42*var(--n));
+  line-height:.9;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+}
+.partners-heading span{display:block}
+
+/* Partner Carousel Track */
+.partner-track-wrap{
+  margin-top:calc(28*var(--n));
+  overflow-x:auto;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  cursor:grab;
+  user-select:none;
+  padding:0 calc(50*var(--n));
+}
+.partner-track-wrap::-webkit-scrollbar{display:none}
+.partner-track-wrap.grabbing{cursor:grabbing}
+
+.partner-track{
+  display:flex;
+  gap:calc(20*var(--n));
+  width:max-content;
+  will-change:transform;
+}
+
+.partner-card{
+  width:calc(253*var(--n));
+  aspect-ratio:1/1.179;
+  overflow:hidden;
+  background:#cfcbc5;
+  position:relative;
+  border-radius:4px;
+  flex-shrink:0;
+}
+.partner-art{
+  position:absolute;
+  inset:0;
+  background-image:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_005542_4250aa05-1091-4015-b242-d58db718f6b7.png&w=2000&q=85");
+  background-size:304.9% 203.25%;
+  filter:grayscale(.85) contrast(1.02);
+  transition:transform 1s var(--ease), filter 1s var(--ease);
+}
+.partner-card:hover .partner-art{
+  filter:grayscale(0) contrast(1);
+  transform:scale(1.06);
+}
+
+.card-caption{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:calc(24*var(--n)) calc(16*var(--n)) calc(14*var(--n));
+  background:linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 100%);
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  font-size:calc(11*var(--n));
+  font-weight:700;
+  letter-spacing:.04em;
+  transform:translateY(100%);
+  opacity:0;
+  transition:all .5s var(--ease);
+}
+.card-caption span:last-child{
+  font-weight:500;
+  letter-spacing:.2em;
+  opacity:.8;
+  font-size:.9em;
+}
+.partner-card:hover .card-caption{
+  transform:none;
+  opacity:1;
+}
+
+/* Progress bar */
+.partner-progress{
+  margin:calc(52*var(--n)) calc(50*var(--n)) 0;
+  height:2px;
+  background:var(--line);
+  position:relative;
+}
+.partner-progress-fill{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:15%;
+  background:var(--ink);
+  transition:width .1s linear;
+}
+
+/* Footer */
+.footer{
+  padding:calc(76*var(--n)) calc(50*var(--n)) calc(30*var(--n));
+  display:grid;
+  grid-template-columns:1fr auto auto auto;
+  column-gap:calc(52*var(--n));
+}
+.footer-quote{
+  font-family:"Archivo",sans-serif;
+  font-weight:900;
+  font-stretch:125%;
+  font-size:calc(21*var(--n));
+  line-height:1;
+  text-transform:uppercase;
+}
+.footer-quote span{display:block}
+.manifest-tag{
+  margin-top:calc(18*var(--n));
+  font-size:calc(12.5*var(--n));
+  color:var(--mute);
+  font-weight:450;
+  font-stretch:108%;
+}
+
+.footer-connect{
+  font-family:"Archivo",sans-serif;
+  font-weight:900;
+  font-stretch:125%;
+  font-size:calc(21*var(--n));
+  line-height:1;
+  text-transform:uppercase;
+  margin-right:calc(70*var(--n));
+}
+.footer-connect span{display:block}
+
+.footer-col{
+  display:flex;
+  flex-direction:column;
+  gap:calc(7*var(--n));
+}
+.footer-link{
+  font-size:calc(13.5*var(--n));
+  color:#4f4b45;
+  font-stretch:108%;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  transition:color .2s;
+}
+.footer-link:hover{color:var(--ink)}
+.footer-link:hover svg{color:var(--accent);transform:translate(2px, -2px)}
+.footer-link svg{transition:all .2s}
+
+/* Legal Row */
+.legal-row{
+  margin:0 calc(50*var(--n));
+  padding:calc(36*var(--n)) 0 calc(56*var(--n));
+  border-top:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  font-size:calc(10*var(--n));
+  letter-spacing:.38em;
+  font-weight:600;
+  font-stretch:125%;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.legal-muted{color:var(--mute)}
+.legal-spacer{flex:1}
+.legal-link{transition:color .2s}
+.legal-link:hover{color:var(--accent)}
+
+/* Pre state for opening animation */
+body.pre .wm-part .char-span,
+body.pre .wm-reg,
+body.pre .copy-line-inner,
+body.pre .tag-badge,
+body.pre .top-nav,
+body.pre .bottom-bar{
+  opacity:0;
+}
+
+/* Mobile responsive (820px and below) */
+@media(max-width:820px){
+  :root{
+    --u:calc(100vw/390);
+    --n:calc(100vw/390);
+  }
+  .nav-label,.pill-market,.mini-logo,.pill-roadmap,.btn-fox,.fashion-index,.nav-dots{display:none !important}
+  .pill-trailer{
+    left:16px;
+    top:14px;
+    height:42px;
+    width:auto;
+    padding:0 8px 0 16px;
+  }
+  .pill-trailer span{font-size:11px}
+  .pill-icon{width:30px;height:30px}
+  .btn-menu{
+    right:16px;
+    top:14px;
+    width:42px;
+    height:42px;
+  }
+  .switch-group{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+  }
+  .switch-hint{display:none}
+  .novubar-btn{height:38px;font-size:12px}
+
+  .hero{
+    height:auto;
+    min-height:0;
+    padding-top:84px;
+    padding-bottom:40px;
+  }
+  .frame-box{height:auto}
+  .wordmark{position:relative;height:auto}
+  .wm-part{
+    position:relative;
+    left:auto !important;
+    top:auto !important;
+    font-size:76px;
+    line-height:.9;
+  }
+  .wm-reg{
+    position:relative;
+    left:auto;
+    top:auto;
+    display:inline-block;
+    width:28px;
+    height:28px;
+  }
+  .copy-block{
+    position:relative;
+    left:auto !important;
+    top:auto !important;
+    margin-top:20px;
+    padding:0 20px;
+    font-size:14px;
+  }
+  .hero-still{
+    position:relative;
+    display:block;
+    height:470px;
+    width:100%;
+    object-position:57% 40%;
+    mask-image:linear-gradient(to bottom, transparent 0%, black 26%);
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 26%);
+    margin-top:24px;
+  }
+  .tag-badge{
+    position:absolute;
+    right:20px;
+    bottom:20px;
+    left:auto;
+    top:auto;
+  }
+
+  .story{height:auto}
+  .story-stick{position:relative;height:auto;padding:40px 20px}
+  .story-panel{
+    position:relative;
+    left:auto !important;
+    top:auto !important;
+    width:100%;
+    opacity:1 !important;
+    margin-bottom:40px;
+  }
+  .panel-heading{font-size:33px}
+  .panel-para{font-size:14.5px;max-width:none}
+  .story-dashes{display:none}
+
+  .footer{
+    grid-template-columns:1fr;
+    gap:32px;
+  }
+  .footer-quote,.footer-connect{font-size:24px}
+  .legal-row{
+    flex-wrap:wrap;
+    gap:12px;
+    padding-bottom:110px;
+  }
+}
+</style>
+</head>
+<body class="pre">
+
+<!-- Visual grain & vignette -->
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- Top Fixed Nav -->
+<header class="top-nav">
+  <button class="nav-pill pill-trailer" id="btnTrailer">
+    <span>Play Trailer</span>
+    <div class="pill-icon">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="#fff"><path d="M2.5 1.2 L9 5 L2.5 8.8 z"/></svg>
+    </div>
+  </button>
+
+  <div class="nav-label">HIGH-FASHION NOVUS</div>
+
+  <a href="#partners" class="nav-pill pill-market">
+    <span>View Marketplace</span>
+    <div class="pill-icon">
+      <svg width="10" height="10" viewBox="0 0 10 10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M3.2 2v6M6.8 2v6"/></svg>
+    </div>
+  </a>
+
+  <button class="btn-menu" id="btnMenu" aria-label="Open menu">
+    <div class="menu-bars">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </button>
+
+  <a href="#top" class="mini-logo">Novu<sup>®</sup></a>
+</header>
+
+<!-- Fullscreen Menu Overlay -->
+<div class="menu-overlay" id="menuOverlay">
+  <nav class="menu-links">
+    <a href="#top" class="menu-link"><span>01</span>The Drop</a>
+    <a href="#walk" class="menu-link"><span>02</span>The Walk</a>
+    <a href="#partners" class="menu-link"><span>03</span>Partners</a>
+  </nav>
+</div>
+
+<!-- Bottom Fixed Bar -->
+<div class="bottom-bar" id="bottomBar">
+  <a href="#walk" class="pill-roadmap">
+    <span>Our Roadmap</span>
+    <div class="pill-icon">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><circle cx="4" cy="3.5" r="2"/><circle cx="10" cy="10.5" r="2"/><path d="M4 5.5 C4 8 10 6 10 8.5"/></svg>
+    </div>
+  </a>
+
+  <button class="btn-fox" id="btnFox" aria-label="Random Novu">
+    <svg class="fox-glyph" viewBox="0 0 28 28">
+      <path d="M6 7 L10 16 L14 13 L18 16 L22 7 L17 9 L14 4 L11 9 Z" fill="#0b0b0b"/>
+      <rect x="8.6" y="12.6" width="10.8" height="3.4" rx="1.4" fill="#ff5a1f"/>
+      <circle cx="14" cy="18" r="1" fill="#e9e6e1"/>
+    </svg>
+  </button>
+
+  <div class="switch-group">
+    <span class="switch-hint">PRESS</span>
+    <button class="novubar-btn" id="novubarBtn">NOVUBAR</button>
+    <span class="switch-hint">TO SWITCH</span>
+  </div>
+
+  <a href="#partners" class="fashion-index">
+    <span>Fashion Index</span>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+  </a>
+
+  <div class="nav-dots">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- Shared Background & Orbit Canvas / Video -->
+<div class="stage" id="top">
+  <div class="scene" id="scene">
+    <canvas class="scene-canvas" id="sceneCanvas"></canvas>
+    <video
+      id="sceneVideo"
+      class="scene-video"
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_145142_a39216fc-13cf-4ce3-baf8-d9bdbfd5f955.mp4"
+      muted
+      playsinline
+      loop
+      preload="auto"
+      crossorigin="anonymous"
+    ></video>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="frame-box">
+      <!-- Wordmark -->
+      <h1 class="wordmark" id="wordmark" aria-label="Novu London">
+        <div class="wm-part wm-novu" id="wmNovu">
+          <span class="char-span">N</span>
+          <span class="char-span">o</span>
+          <span class="char-span">v</span>
+          <span class="char-span">u</span>
+        </div>
+        <div class="wm-reg" id="wmReg">
+          <svg viewBox="0 0 70 70">
+            <circle cx="35" cy="35" r="31" fill="none" stroke="currentColor" stroke-width="7"/>
+            <path d="M26 49 V21 H36 C42 21 45 24 45 29 C45 33 42 36 37 36 L45 49 H37 L30.5 38 H31 V49 Z M31.5 33 H35 C38 33 39.5 31.5 39.5 28.5 C39.5 25.5 38 25 35 25 H31.5 Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="wm-part wm-london" id="wmLondon">
+          <span class="char-span">L</span>
+          <span class="char-span">O</span>
+          <span class="char-span">N</span>
+          <span class="char-span">D</span>
+          <span class="char-span">O</span>
+          <span class="char-span">N</span>
+        </div>
+      </h1>
+
+      <!-- Copy Block 1 -->
+      <div class="copy-block copy-block-1">
+        <span class="copy-line"><span class="copy-line-inner"><b class="bold-850">BUILT IN 3D,</b> READY</span></span>
+        <span class="copy-line"><span class="copy-line-inner">TO REDESIGN DIGITAL</span></span>
+        <span class="copy-line"><span class="copy-line-inner">COUTURE</span></span>
+      </div>
+
+      <!-- Copy Block 2 -->
+      <div class="copy-block copy-block-2">
+        <span class="copy-line"><span class="copy-line-inner">MEET ALL</span></span>
+        <span class="copy-line"><span class="copy-line-inner"><b class="bold-850">7777 STYLED</b></span></span>
+        <span class="copy-line"><span class="copy-line-inner">BIG-EARED NOVUS</span></span>
+      </div>
+
+      <!-- Tag -->
+      <div class="tag-badge" id="tagBadge">
+        <span>NVU0023.</span>
+        <svg class="tag-arrow" viewBox="0 0 46 8">
+          <path d="M0 4 h42 l-3 -3 m3 3 l-3 3"/>
+        </svg>
+      </div>
+
+      <!-- Fallback Hero Still -->
+      <img
+        class="hero-still"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_005547_8a9e6889-76aa-4688-81b5-4452d9afa4ad.png&w=2048&q=85"
+        alt="A fennec fox character in orange shield sunglasses, a silver chain and a white varsity jacket"
+      />
+    </div>
+  </section>
+
+  <!-- Pinned Story Section -->
+  <section class="story" id="walk">
+    <div class="story-stick">
+      <div class="frame-box">
+        <!-- Panel 01 -->
+        <article class="story-panel" id="panel1">
+          <span class="panel-label">01 /</span>
+          <h2 class="panel-heading">
+            <span><i>STREETWEAR, BUT</i></span>
+            <span><i>MADE YOURS</i></span>
+          </h2>
+          <p class="panel-para">
+            Swap your <mark>NOVU's</mark> style with limited digital drops, climb the Fashion Index and shape a look that lives in every world.
+          </p>
+        </article>
+
+        <!-- Panel 02 -->
+        <article class="story-panel" id="panel2">
+          <span class="panel-label">02 /</span>
+          <h2 class="panel-heading">
+            <span><i>RUN THE</i></span>
+            <span><i>NOVUWALK</i></span>
+          </h2>
+          <p class="panel-para">
+            Hit the catwalk and flaunt your whole wardrobe. Become a <mark>NOVUFLUENCER</mark> and collect the real-world perks.
+          </p>
+        </article>
+
+        <!-- Progress Dashes -->
+        <div class="story-dashes" id="dashes">
+          <div class="dash-track"><div class="dash-fill" id="dashFill1"></div></div>
+          <div class="dash-track"><div class="dash-fill" id="dashFill2"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Partners Section -->
+<section class="partners" id="partners">
+  <div class="partners-head">
+    <span class="partners-label">03 /</span>
+    <h2 class="partners-heading">
+      <span>OUR</span>
+      <span>PARTNERS</span>
+    </h2>
+  </div>
+
+  <!-- Horizontal Drag & Auto-drift Carousel -->
+  <div class="partner-track-wrap" id="trackWrap">
+    <div class="partner-track" id="partnerTrack">
+      <!-- 12 Cards (6 partners x 2) -->
+      <!-- Card 1: Snowline · 01 · PUFFER (col 0, row 0) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:0.15% 0.2%"></div>
+        <div class="card-caption">
+          <span>Snowline</span>
+          <span>01 · PUFFER</span>
+        </div>
+      </div>
+      <!-- Card 2: Hush Hare · 02 · LEATHER (col 1, row 0) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:50.07% 0.2%"></div>
+        <div class="card-caption">
+          <span>Hush Hare</span>
+          <span>02 · LEATHER</span>
+        </div>
+      </div>
+      <!-- Card 3: Night Bandit · 03 · BOMBER (col 2, row 0) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:99.94% 0.2%"></div>
+        <div class="card-caption">
+          <span>Night Bandit</span>
+          <span>03 · BOMBER</span>
+        </div>
+      </div>
+      <!-- Card 4: Hoot & Co · 04 · TAILORING (col 0, row 1) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:0.15% 99.7%"></div>
+        <div class="card-caption">
+          <span>Hoot &amp; Co</span>
+          <span>04 · TAILORING</span>
+        </div>
+      </div>
+      <!-- Card 5: Axo Lab · 05 · TECH (col 1, row 1) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:50.07% 99.7%"></div>
+        <div class="card-caption">
+          <span>Axo Lab</span>
+          <span>05 · TECH</span>
+        </div>
+      </div>
+      <!-- Card 6: Ember Knit · 06 · KNITWEAR (col 2, row 1) -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:99.94% 99.7%"></div>
+        <div class="card-caption">
+          <span>Ember Knit</span>
+          <span>06 · KNITWEAR</span>
+        </div>
+      </div>
+
+      <!-- Clones x 2 -->
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:0.15% 0.2%"></div>
+        <div class="card-caption">
+          <span>Snowline</span>
+          <span>01 · PUFFER</span>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:50.07% 0.2%"></div>
+        <div class="card-caption">
+          <span>Hush Hare</span>
+          <span>02 · LEATHER</span>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:99.94% 0.2%"></div>
+        <div class="card-caption">
+          <span>Night Bandit</span>
+          <span>03 · BOMBER</span>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:0.15% 99.7%"></div>
+        <div class="card-caption">
+          <span>Hoot &amp; Co</span>
+          <span>04 · TAILORING</span>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:50.07% 99.7%"></div>
+        <div class="card-caption">
+          <span>Axo Lab</span>
+          <span>05 · TECH</span>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-art" style="background-position:99.94% 99.7%"></div>
+        <div class="card-caption">
+          <span>Ember Knit</span>
+          <span>06 · KNITWEAR</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="partner-progress">
+    <div class="partner-progress-fill" id="trackProgress"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-left">
+      <div class="footer-quote">
+        <span>WE SEW, WE STYLE,</span>
+        <span>WE WALK. WE WIN.</span>
+      </div>
+      <div class="manifest-tag">Novu Studio Manifest</div>
+    </div>
+
+    <div class="footer-connect">
+      <span>CONNECT</span>
+      <span>WITH</span>
+      <span>US</span>
+    </div>
+
+    <div class="footer-col">
+      <a href="#partners" class="footer-link">Our channel <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+      <a href="#partners" class="footer-link">View the Market <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+      <a href="#partners" class="footer-link">Rarity Ranker <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+      <a href="#partners" class="footer-link">NOVU Fashion Index <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+    </div>
+
+    <div class="footer-col">
+      <a href="#partners" class="footer-link">The Atelier Journal <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+      <a href="#partners" class="footer-link">Drops <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+      <a href="#partners" class="footer-link">Kiln Studio <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+    </div>
+  </footer>
+
+  <!-- Legal Row -->
+  <div class="legal-row">
+    <span class="legal-muted">© 2026 • NOVU LABS</span>
+    <span style="margin:0 12px;color:var(--mute)">•</span>
+    <span>STYLED BY @NOVUSTUDIOLDN</span>
+    <div class="legal-spacer"></div>
+    <a href="#partners" class="legal-link">TERMS &amp; CONDITIONS</a>
+    <span style="margin:0 14px;color:var(--mute)">•</span>
+    <a href="#partners" class="legal-link">PRIVACY POLICY</a>
+    <div class="nav-dots" style="position:relative;right:auto;bottom:auto;margin-left:24px">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</section>
+
+<!-- Logic & Animation Engine -->
+<script>
+// 1. Responsive Units
+function updateUnits() {
+  const w = document.documentElement.clientWidth;
+  document.documentElement.style.setProperty('--vw', `${w}px`);
+  fitWordmark();
+}
+window.addEventListener('resize', updateUnits);
+updateUnits();
+
+// Fit Wordmark Target Spanning
+function fitWordmark() {
+  if (window.innerWidth <= 820) return;
+  const u = document.documentElement.clientWidth / 1440;
+  
+  const novu = document.getElementById('wmNovu');
+  const london = document.getElementById('wmLondon');
+  if (!novu || !london) return;
+
+  const novuChars = novu.querySelectorAll('.char-span');
+  const londonChars = london.querySelectorAll('.char-span');
+
+  // Novu target 464u (spans 53 to 517)
+  const novuTarget = 464 * u;
+  novu.style.letterSpacing = '0px';
+  const novuNatural = novu.offsetWidth;
+  if (novuChars.length > 1 && novuNatural > 0) {
+    const ls = (novuTarget - novuNatural) / (novuChars.length - 1);
+    novu.style.letterSpacing = `${ls}px`;
+  }
+
+  // LONDON target 737u (spans 650 to 1387)
+  const londonTarget = 737 * u;
+  london.style.letterSpacing = '0px';
+  const londonNatural = london.offsetWidth;
+  if (londonChars.length > 1 && londonNatural > 0) {
+    const ls = (londonTarget - londonNatural) / (londonChars.length - 1);
+    london.style.letterSpacing = `${ls}px`;
+  }
+}
+
+// 2. Video Orbit / Canvas Sync Engine
+const canvas = document.getElementById('sceneCanvas');
+const ctx = canvas.getContext('2d');
+const video = document.getElementById('sceneVideo');
+let isVideoReady = false;
+let targetFrame = 0;
+let curFrame = 0;
+const TOTAL_FRAMES = 240;
+const DURATION = 10.04;
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  renderFrame();
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+video.addEventListener('loadeddata', () => {
+  isVideoReady = true;
+  document.body.classList.add('scene-on');
+  renderFrame();
+});
+// Fallback reveal in case video takes long
+setTimeout(() => {
+  document.body.classList.add('scene-on');
+}, 1200);
+
+let lastScrollY = 0;
+let userScrolledRecently = false;
+let idleOrbitAngle = 0;
+
+function renderFrame() {
+  if (!canvas.width || !canvas.height) return;
+  const cw = canvas.width;
+  const ch = canvas.height;
+
+  // Background bone tint
+  ctx.fillStyle = '#e9e6e1';
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (isVideoReady && video.videoWidth) {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+
+    // Framing calculation
+    const progress = curFrame / TOTAL_FRAMES;
+    // Cover ratio
+    const scale = Math.max(cw / vw, ch / vh);
+    const dw = vw * scale;
+    const dh = vh * scale;
+    const dx = (cw - dw) / 2;
+    // Parallax slight offset
+    const dy = (ch - dh) / 2;
+
+    ctx.drawImage(video, dx, dy, dw, dh);
+  }
+}
+
+// 3. Scroll Tracking & Idle Continuous Walk Orbit
+const stageEl = document.querySelector('.stage');
+const storyEl = document.getElementById('walk');
+const partnersEl = document.getElementById('partners');
+const panel1 = document.getElementById('panel1');
+const panel2 = document.getElementById('panel2');
+const dashes = document.getElementById('dashes');
+const dashFill1 = document.getElementById('dashFill1');
+const dashFill2 = document.getElementById('dashFill2');
+const wordmark = document.getElementById('wordmark');
+
+let lastScrollTime = performance.now();
+window.addEventListener('scroll', () => {
+  lastScrollTime = performance.now();
+  userScrolledRecently = true;
+});
+
+function loopAnim(now) {
+  const dt = 16.7;
+  const sy = window.scrollY;
+
+  // Scrolled state
+  if (sy > window.innerHeight * 0.35) {
+    document.body.classList.add('scrolled');
+  } else {
+    document.body.classList.remove('scrolled');
+  }
+
+  // At end check
+  const pRect = partnersEl.getBoundingClientRect();
+  if (pRect.top <= window.innerHeight * 0.55) {
+    document.body.classList.add('at-end');
+  } else {
+    document.body.classList.remove('at-end');
+  }
+
+  // Wordmark parallax
+  const heroP = Math.min(1, sy / Math.max(1, window.innerHeight));
+  wordmark.style.transform = `translateY(${-heroP * 40}%)`;
+
+  // Stage progress
+  const sTop = stageEl.getBoundingClientRect().top;
+  const sHeight = stageEl.offsetHeight;
+  const maxScroll = Math.max(1, sHeight - window.innerHeight);
+  const stageP = Math.max(0, Math.min(1, -sTop / maxScroll));
+
+  // If user is idle (e.g. inside iframe card preview or just watching),
+  // smoothly auto-orbit camera around the walking fox!
+  const isIdle = performance.now() - lastScrollTime > 1800;
+  if (isIdle) {
+    idleOrbitAngle = (idleOrbitAngle + 0.0035) % 1;
+    targetFrame = idleOrbitAngle * TOTAL_FRAMES;
+  } else {
+    targetFrame = Math.min(1, stageP / 0.85) * TOTAL_FRAMES;
+    idleOrbitAngle = targetFrame / TOTAL_FRAMES;
+  }
+
+  // Smooth playhead lerp
+  curFrame += (targetFrame - curFrame) * 0.14;
+
+  // Sync video time
+  if (isVideoReady && video.duration) {
+    const targetTime = (curFrame / TOTAL_FRAMES) * video.duration;
+    if (Math.abs(video.currentTime - targetTime) > 0.04) {
+      video.currentTime = targetTime;
+    }
+    renderFrame();
+  }
+
+  // Story Panels Timing
+  const storyTop = storyEl.getBoundingClientRect().top;
+  const storyHeight = storyEl.offsetHeight - window.innerHeight;
+  const sp = Math.max(0, Math.min(1, -storyTop / Math.max(1, storyHeight)));
+
+  if (window.innerWidth > 820) {
+    const u = document.documentElement.clientWidth / 1440;
+    // Panel 1: shows around p 0.15 -> 0.48, moves to right (860u)
+    const p1In = Math.max(0, Math.min(1, (sp - 0.15) / 0.08));
+    const p1Out = Math.max(0, Math.min(1, (sp - 0.45) / 0.08));
+    const p1Opacity = p1In * (1 - p1Out);
+
+    panel1.style.opacity = p1Opacity;
+    panel1.style.left = `${860 * u}px`; // Fox is on left, panel on right
+
+    // Panel 2: shows around p 0.60 -> 1.0
+    const p2Opacity = Math.max(0, Math.min(1, (sp - 0.60) / 0.08));
+    panel2.style.opacity = p2Opacity;
+    panel2.style.left = `${140 * u}px`;
+
+    // Dashes follow
+    if (p1Opacity > 0.1) {
+      dashes.style.left = `${860 * u}px`;
+      dashes.style.opacity = p1Opacity;
+    } else if (p2Opacity > 0.1) {
+      dashes.style.left = `${140 * u}px`;
+      dashes.style.opacity = p2Opacity;
+    } else {
+      dashes.style.opacity = 0;
+    }
+
+    // Dash fills
+    const f1 = Math.max(0, Math.min(1, (sp - 0.15) / 0.35));
+    const f2 = Math.max(0, Math.min(1, (sp - 0.55) / 0.40));
+    dashFill1.style.transform = `scaleX(${f1})`;
+    dashFill2.style.transform = `scaleX(${f2})`;
+  }
+
+  requestAnimationFrame(loopAnim);
+}
+requestAnimationFrame(loopAnim);
+
+// 4. Novubar Step Navigation
+const novubarBtn = document.getElementById('novubarBtn');
+const stops = [
+  () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+  () => {
+    const top = storyEl.offsetTop + window.innerHeight * 0.02;
+    window.scrollTo({ top, behavior: 'smooth' });
+  },
+  () => {
+    const top = storyEl.offsetTop + window.innerHeight * 1.35;
+    window.scrollTo({ top, behavior: 'smooth' });
+  },
+  () => {
+    const top = partnersEl.offsetTop;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+];
+let stopIndex = 0;
+
+function triggerNovubar() {
+  novubarBtn.classList.add('hit');
+  setTimeout(() => novubarBtn.classList.remove('hit'), 150);
+  stopIndex = (stopIndex + 1) % stops.length;
+  stops[stopIndex]();
+}
+
+novubarBtn.addEventListener('click', triggerNovubar);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'BUTTON', 'A'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    triggerNovubar();
+  }
+});
+
+// Random Novu Fox button
+document.getElementById('btnFox').addEventListener('click', () => {
+  stopIndex = Math.floor(Math.random() * stops.length);
+  stops[stopIndex]();
+});
+
+// 5. Fullscreen Menu
+const btnMenu = document.getElementById('btnMenu');
+const menuOverlay = document.getElementById('menuOverlay');
+
+function toggleMenu() {
+  btnMenu.classList.toggle('open');
+  menuOverlay.classList.toggle('open');
+}
+btnMenu.addEventListener('click', toggleMenu);
+
+document.querySelectorAll('.menu-link').forEach(link => {
+  link.addEventListener('click', () => {
+    btnMenu.classList.remove('open');
+    menuOverlay.classList.remove('open');
+  });
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    btnMenu.classList.remove('open');
+    menuOverlay.classList.remove('open');
+  }
+});
+
+// 6. Partners Carousel Track (Drag & Auto-drift)
+const trackWrap = document.getElementById('trackWrap');
+const trackProgress = document.getElementById('trackProgress');
+let isDown = false;
+let startX = 0;
+let scrollLeft = 0;
+let userTouchedTrack = false;
+
+trackWrap.addEventListener('pointerdown', (e) => {
+  isDown = true;
+  userTouchedTrack = true;
+  trackWrap.classList.add('grabbing');
+  startX = e.pageX - trackWrap.offsetLeft;
+  scrollLeft = trackWrap.scrollLeft;
+});
+window.addEventListener('pointerup', () => {
+  isDown = false;
+  trackWrap.classList.remove('grabbing');
+});
+trackWrap.addEventListener('pointermove', (e) => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - trackWrap.offsetLeft;
+  const walk = (x - startX) * 1.5;
+  trackWrap.scrollLeft = scrollLeft - walk;
+  updateTrackProgress();
+});
+
+trackWrap.addEventListener('wheel', () => { userTouchedTrack = true; }, { passive: true });
+trackWrap.addEventListener('touchstart', () => { userTouchedTrack = true; }, { passive: true });
+
+function updateTrackProgress() {
+  const max = trackWrap.scrollWidth - trackWrap.clientWidth;
+  if (max > 0) {
+    const pct = Math.max(0, Math.min(1, trackWrap.scrollLeft / max));
+    trackProgress.style.width = `${15 + pct * 85}%`;
+  }
+}
+
+// Continuous subtle auto-drift
+setInterval(() => {
+  if (!userTouchedTrack && !isDown) {
+    trackWrap.scrollLeft += 1;
+    if (trackWrap.scrollLeft >= (trackWrap.scrollWidth - trackWrap.clientWidth) * 0.98) {
+      trackWrap.scrollLeft = 10;
+    }
+    updateTrackProgress();
+  }
+}, 33);
+
+// 7. Opening Web Animations
+document.fonts.ready.then(() => {
+  document.body.classList.remove('pre');
+
+  // Wordmark characters stagger
+  const chars = document.querySelectorAll('.wm-part .char-span, .wm-reg');
+  chars.forEach((c, idx) => {
+    c.animate([
+      { opacity: 0, transform: 'translateY(60%) rotate(4deg)' },
+      { opacity: 1, transform: 'none' }
+    ], {
+      duration: 1100,
+      delay: 250 + idx * 55,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'backwards'
+    });
+  });
+
+  // Copy lines
+  const lines = document.querySelectorAll('.copy-line-inner');
+  lines.forEach((l, idx) => {
+    l.animate([
+      { opacity: 0, transform: 'translateY(100%)' },
+      { opacity: 1, transform: 'none' }
+    ], {
+      duration: 900,
+      delay: 850 + idx * 70,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'backwards'
+    });
+  });
+
+  // Tag
+  const tag = document.getElementById('tagBadge');
+  if (tag) {
+    tag.animate([
+      { opacity: 0, transform: 'translateX(-20px)' },
+      { opacity: 1, transform: 'none' }
+    ], {
+      duration: 900,
+      delay: 1300,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'backwards'
+    });
+  }
+
+  // Top Nav & Bottom Bar
+  const topItems = document.querySelectorAll('.top-nav > *');
+  topItems.forEach((item, idx) => {
+    item.animate([
+      { opacity: 0, transform: 'translateY(-24px)' },
+      { opacity: 1, transform: 'none' }
+    ], {
+      duration: 900,
+      delay: 500 + idx * 80,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'backwards'
+    });
+  });
+
+  const bottomItems = document.querySelectorAll('.bottom-bar > *');
+  bottomItems.forEach((item, idx) => {
+    item.animate([
+      { opacity: 0, transform: 'translateY(24px)' },
+      { opacity: 1, transform: 'none' }
+    ], {
+      duration: 900,
+      delay: 700 + idx * 80,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'backwards'
+    });
+  });
+});
+</script>
+</body>
+</html>
