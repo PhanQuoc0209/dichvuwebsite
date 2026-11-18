@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AppProvider } from '@/context/AppContext';
 import DuskSceneCanvas from '@/components/DuskSceneCanvas';
-import KoiFishCursor from '@/components/KoiFishCursor';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LiveDemoModal from '@/components/LiveDemoModal';
@@ -28,9 +27,6 @@ export default function RootLayout({
         <AppProvider>
           {/* Fixed scene background stack (dusk lotus pond canvas & ethereal koi) */}
           <DuskSceneCanvas />
-
-          {/* Interactive Mouse-Following Crystal Koi Fish & Ripples */}
-          <KoiFishCursor />
 
           {/* Navigation Bar */}
           <Navbar />

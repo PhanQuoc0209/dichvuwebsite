@@ -1,56 +1,70 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { Phone, MessageCircle, DollarSign, Sparkles } from 'lucide-react';
+import { Phone, Mail, MessageCircle, Send } from 'lucide-react';
 
 export default function QuickContactFloating() {
-  const { openConsultation, currency, toggleCurrency } = useApp();
+  const { openConsultation } = useApp();
+  const [lang, setLang] = useState<'VN' | 'EN'>('VN');
 
   return (
-    <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-2.5">
-      {/* Currency Switcher Pill */}
+    <aside
+      aria-label="Kênh liên hệ nhanh"
+      className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2.5"
+    >
+      {/* 1. Language switcher flag */}
       <button
-        onClick={toggleCurrency}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-surface border border-[var(--line-strong)] text-xs font-mono text-white shadow-xl hover:scale-105 transition-all group"
-        title="Chuyển đổi hiển thị VNĐ hoặc USD"
+        onClick={() => setLang(lang === 'VN' ? 'EN' : 'VN')}
+        title={lang === 'VN' ? 'Đổi sang Tiếng Anh' : 'Switch to Vietnamese'}
+        className="w-10 h-10 rounded-xl bg-white shadow-lg border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-800 hover:scale-110 active:scale-95 transition-transform overflow-hidden"
       >
-        <span className="w-2 h-2 rounded-full bg-[var(--accent-mint)]" />
-        <span className="font-semibold">{currency === 'VND' ? 'VNĐ (đ)' : 'USD ($)'}</span>
-        <span className="text-[10px] text-[var(--ink-3)] group-hover:text-white">⇄ Đổi</span>
+        {lang === 'VN' ? (
+          <span className="text-base" role="img" aria-label="Vietnam Flag">🇻🇳</span>
+        ) : (
+          <span className="text-base" role="img" aria-label="UK Flag">🇬🇧</span>
+        )}
       </button>
 
-      {/* Quick Consultation Trigger */}
-      <button
-        onClick={openConsultation}
-        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-[var(--peri)] to-[#9b8cff] text-white text-xs font-semibold shadow-2xl shadow-[var(--peri)]/50 hover:scale-105 transition-all"
-      >
-        <Sparkles className="w-3.5 h-3.5 text-[var(--accent-mint)] animate-spin" />
-        <span className="hidden sm:inline">Nhận Tư Vấn Miễn Phí</span>
-        <span className="sm:hidden">Tư Vấn</span>
-      </button>
-
-      {/* Zalo Quick Chat Button */}
+      {/* 2. Zalo icon button (lime/emerald green square as in video) */}
       <a
-        href="https://zalo.me"
+        href="https://zalo.me/0981427229"
         target="_blank"
         rel="noreferrer"
-        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0068ff] text-white text-xs font-semibold shadow-xl shadow-blue-500/30 hover:scale-105 transition-all"
-        title="Chat Zalo hỗ trợ kỹ thuật và báo giá 24/7"
+        title="Chat Zalo 24/7 với Mr Web"
+        className="w-10 h-10 rounded-xl bg-[#0068ff] hover:bg-[#0055d4] text-white flex items-center justify-center shadow-lg shadow-blue-500/25 hover:scale-110 active:scale-95 transition-transform"
       >
-        <MessageCircle className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">Chat Zalo 24/7</span>
+        <span className="font-extrabold text-[11px] tracking-tighter">Zalo</span>
       </a>
 
-      {/* Hotline Call Button */}
+      {/* 3. Messenger icon button (lime green circle/squircle) */}
       <a
-        href="tel:0968888888"
-        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#10b981] text-white text-xs font-semibold shadow-xl shadow-emerald-500/30 hover:scale-105 transition-all"
-        title="Gọi hotline tư vấn trực tiếp"
+        href="https://m.me"
+        target="_blank"
+        rel="noreferrer"
+        title="Nhắn tin Messenger"
+        className="w-10 h-10 rounded-xl bg-[#00b2ff] hover:bg-[#009ee0] text-white flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform"
       >
-        <Phone className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">0968.xxx.xxx</span>
+        <Send className="w-5 h-5" />
       </a>
-    </div>
+
+      {/* 4. Phone Hotline call button (green circle as in video) */}
+      <a
+        href="tel:0981427229"
+        title="Gọi Hotline tư vấn: 0981.427.229"
+        className="w-10 h-10 rounded-xl bg-[#84cc16] hover:bg-[#9fe825] text-slate-950 flex items-center justify-center shadow-lg shadow-lime-500/30 hover:scale-110 active:scale-95 transition-transform"
+      >
+        <Phone className="w-5 h-5 fill-current" />
+      </a>
+
+      {/* 5. Mail button (dark square as in video) */}
+      <a
+        href="mailto:hello@mrweb.vn"
+        title="Gửi email cho Mr Web: hello@mrweb.vn"
+        className="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/20 text-white flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform"
+      >
+        <Mail className="w-5 h-5" />
+      </a>
+    </aside>
   );
 }

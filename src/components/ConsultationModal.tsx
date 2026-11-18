@@ -1,25 +1,27 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
-import { X, CheckCircle2, Phone, Mail, Sparkles, Send, Gift, ShieldCheck } from 'lucide-react';
+import { X, Phone, MessageCircle, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export default function ConsultationModal() {
-  const { consultationModalOpen, closeConsultation, showToast } = useApp();
+  const { consultationModalOpen, closeConsultation, selectedConsultationTemplate, templates, formatPrice, showToast } = useApp();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [serviceType, setServiceType] = useState('Thiết Kế Website');
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   if (!consultationModalOpen) return null;
 
+  const tpl = selectedConsultationTemplate || templates[0];
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    showToast(`Yêu cầu tư vấn của bạn đã được tiếp nhận! Chuyên viên sẽ liên hệ qua Zalo/SĐT: ${phone}`);
+    showToast(`Đã nhận yêu cầu tư vấn mẫu "${tpl?.name || 'Website'}". Chúng tôi sẽ liên hệ qua SĐT ${phone}!`);
     setTimeout(() => {
       setSubmitted(false);
       closeConsultation();
@@ -27,143 +29,207 @@ export default function ConsultationModal() {
       setPhone('');
       setEmail('');
       setNote('');
-    }, 3000);
+    }, 2500);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-3xl glass-surface border border-[var(--line-strong)] shadow-2xl overflow-hidden text-[var(--ink)]">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-[var(--line)] flex items-center justify-between bg-[#140c44]/70">
-          <div className="flex items-center gap-2.5">
-            <span className="logo-orb !w-6 !h-6" />
-            <div>
-              <h3 className="text-base font-semibold text-white">
-                Nhận Tư Vấn Giải Pháp Miễn Phí
-              </h3>
-              <p className="text-[11px] font-mono text-[var(--accent-mint)]">
-                THWEBSHOP Studio® · Phản hồi trong 15 phút
-              </p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl rounded-2xl bg-[#141416] border border-white/15 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 animate-in zoom-in-95 duration-200">
+        
+        {/* LEFT PANEL: MẪU BẠN ĐÃ CHỌN (MATCHING SEC_46.JPG) */}
+        <div className="md:col-span-5 bg-[#1a1a1d] p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between">
+          <div className="space-y-4">
+            {/* Header tag */}
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+              <span className="w-2.5 h-2.5 rounded-sm bg-lime-400 inline-block" />
+              <span>Mẫu bạn đã chọn</span>
             </div>
-          </div>
-          <button
-            onClick={closeConsultation}
-            className="p-1 rounded-lg text-[var(--ink-3)] hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        {submitted ? (
-          <div className="p-10 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[var(--accent-mint)]/20 border border-[var(--accent-mint)]/40 flex items-center justify-center text-[var(--accent-mint)] mx-auto">
-              <CheckCircle2 className="w-10 h-10 animate-pulse" />
-            </div>
-            <h4 className="text-2xl font-serif italic text-white">Yêu Cầu Đã Gửi Thành Công!</h4>
-            <p className="text-xs text-[var(--ink-2)] max-w-sm mx-auto leading-relaxed">
-              Cảm ơn <strong>{fullName}</strong>. Chuyên viên tư vấn của THWEBSHOP sẽ gọi điện hoặc nhắn tin Zalo qua số <strong>{phone}</strong> để hỗ trợ giải pháp và gửi bảng báo giá chi tiết.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            {/* Promo banner */}
-            <div className="p-3.5 rounded-xl bg-gradient-to-r from-purple-950/40 to-emerald-950/40 border border-[var(--accent-mint)]/30 flex items-start gap-3">
-              <Gift className="w-5 h-5 text-[var(--accent-mint)] shrink-0 mt-0.5" />
-              <div className="text-xs">
-                <span className="font-semibold text-white block">Ưu Đãi Đặc Biệt Khi Đặt Hàng Hôm Nay:</span>
-                <span className="text-[var(--ink-2)] text-[11px]">
-                  Tặng Tên miền .com + Hosting SSD NVMe 1 năm + Cài đặt SSL miễn phí trọn đời!
-                </span>
+            {/* Mockup Card */}
+            <div className="rounded-xl overflow-hidden bg-black/60 border border-white/15 shadow-lg">
+              {/* Browser mockup bar */}
+              <div className="bg-[#242428] px-3 py-1.5 flex items-center gap-2 border-b border-white/10">
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-[#ff5f56]" />
+                  <div className="w-2 h-2 rounded-full bg-[#ffbd2e]" />
+                  <div className="w-2 h-2 rounded-full bg-[#27c93f]" />
+                </div>
+                <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400 truncate max-w-[180px]">
+                  <Lock className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">{tpl?.domainPreview || `${tpl?.slug || 'demo'}.mrweb.vn`}</span>
+                </div>
+              </div>
+
+              {/* Preview Image */}
+              <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden">
+                {tpl?.previewImage ? (
+                  <img
+                    src={tpl.previewImage}
+                    alt={tpl.name}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">
+                    Preview Screen
+                  </div>
+                )}
               </div>
             </div>
 
-            <div>
-              <label className="text-xs font-mono uppercase text-[var(--ink-3)] block mb-1">
-                Dịch vụ bạn đang quan tâm *
-              </label>
-              <select
-                value={serviceType}
-                onChange={(e) => setServiceType(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#140c48] border border-white/15 text-xs text-white focus:border-[var(--peri)] focus:outline-none"
-              >
-                <option value="Tạo Landing Page">Tạo Landing Page Chuyển Đổi (Từ 1.800.000 đ)</option>
-                <option value="Thiết Kế Web">Thiết Kế Website Doanh Nghiệp Chuẩn SEO (Từ 3.500.000 đ)</option>
-                <option value="Website Bán Hàng">Thiết Kế Website Bán Hàng E-Commerce (Từ 5.500.000 đ)</option>
-                <option value="Thiết Kế App">Lập Trình Web App / Phần Mềm Quản Lý POS (Từ 8.000.000 đ)</option>
-                <option value="Cần tư vấn">Tư Vấn Giải Pháp Công Nghệ (Miễn Phí)</option>
-              </select>
+            {/* Template Info */}
+            <div className="space-y-1.5 pt-2">
+              <h4 className="text-lg font-bold text-white tracking-tight">
+                {tpl?.name}
+              </h4>
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="text-xl font-extrabold text-lime-400">
+                  {formatPrice(tpl?.priceVND || 1105000)}
+                </span>
+                {tpl?.originalPriceVND && (
+                  <span className="text-xs text-slate-400 line-through">
+                    {formatPrice(tpl.originalPriceVND)}
+                  </span>
+                )}
+                {tpl?.discountPercent ? (
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-lime-500/20 text-lime-400 border border-lime-500/30">
+                    Ưu đãi -{tpl.discountPercent}%
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-lime-500/20 text-lime-400 border border-lime-500/30">
+                    Ưu đãi -15%
+                  </span>
+                )}
+              </div>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Bottom Fast Contact */}
+          <div className="pt-6 space-y-2.5 border-t border-white/10 mt-6">
+            <span className="text-xs text-slate-400 font-medium block">Cần tư vấn ngay?</span>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="tel:0981427229"
+                className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-lime-400" />
+                <span>0981.427.229</span>
+              </a>
+              <a
+                href="https://zalo.me/0981427229"
+                target="_blank"
+                rel="noreferrer"
+                className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-blue-400" />
+                <span>Chat Zalo</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: FORM TƯ VẤN (MATCHING SEC_46.JPG WHITE CLEAN FORM) */}
+        <div className="md:col-span-7 bg-white p-6 sm:p-8 text-slate-900 relative flex flex-col justify-between">
+          <button
+            onClick={closeConsultation}
+            className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          {submitted ? (
+            <div className="py-16 text-center space-y-3">
+              <div className="w-14 h-14 rounded-full bg-lime-100 text-lime-600 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Tiếp Nhận Thành Công!</h3>
+              <p className="text-sm text-slate-600 max-w-sm mx-auto">
+                Cảm ơn <strong>{fullName || 'Quý khách'}</strong>. Đội ngũ kỹ thuật Mr Web sẽ gọi điện tư vấn và gửi demo trực tiếp qua số <strong>{phone}</strong> trong ít phút!
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-xs font-mono uppercase text-[var(--ink-3)] block mb-1">
-                  Họ và tên của bạn *
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  Nhận tư vấn mẫu {tpl?.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Để lại thông tin, Mr Web sẽ liên hệ lại sớm nhất.
+                </p>
+              </div>
+
+              {/* Input: Họ và Tên */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Họ và Tên <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Nguyễn Văn A"
+                  placeholder="Nhập Tên của Bạn..."
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white focus:border-[var(--peri)] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm placeholder:text-slate-400 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none transition-colors"
                 />
               </div>
 
+              {/* Two columns: Số Điện Thoại & Email */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Số Điện Thoại <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="Nhập Số Điện Thoại của Bạn..."
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm placeholder:text-slate-400 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="Nhập Email của Bạn..."
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm placeholder:text-slate-400 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Textarea: Ghi chú */}
               <div>
-                <label className="text-xs font-mono uppercase text-[var(--ink-3)] block mb-1">
-                  Số điện thoại / Zalo *
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Ghi chú
                 </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="e.g. 0912 345 678"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white focus:border-[var(--peri)] focus:outline-none"
+                <textarea
+                  rows={3}
+                  placeholder="Nhập Yêu Cầu và Mong Muốn của Bạn..."
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm placeholder:text-slate-400 focus:border-lime-500 focus:ring-1 focus:ring-lime-500 focus:outline-none transition-colors resize-none"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="text-xs font-mono uppercase text-[var(--ink-3)] block mb-1">
-                Email nhận báo giá (Tùy chọn)
-              </label>
-              <input
-                type="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white focus:border-[var(--peri)] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-mono uppercase text-[var(--ink-3)] block mb-1">
-                Nhu cầu hoặc tính năng cần tư vấn thêm
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Mô tả ngành nghề, sản phẩm kinh doanh hoặc mẫu web bạn thích..."
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white focus:border-[var(--peri)] focus:outline-none leading-relaxed"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full btn-primary justify-center !h-12 !text-xs shadow-lg shadow-[var(--peri)]/40 mt-2"
-            >
-              <Send className="w-4 h-4" />
-              <span>Gửi Yêu Cầu Tư Vấn & Nhận Ưu Đãi</span>
-            </button>
-
-            <div className="text-center text-[10px] font-mono text-[var(--ink-3)] flex items-center justify-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-mint)]" />
-              <span>Bảo mật thông tin 100% · Cam kết không spam</span>
-            </div>
-          </form>
-        )}
+              {/* Submit Button (Exact lime green button with arrow from sec_46.jpg) */}
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  className="flex items-center rounded-lg bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-sm shadow-md transition-all group overflow-hidden active:scale-95"
+                >
+                  <span className="px-5 py-2.5">Gửi Yêu Cầu</span>
+                  <span className="bg-slate-950 text-white px-3 py-2.5 flex items-center justify-center group-hover:bg-black transition-colors">
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

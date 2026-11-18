@@ -43,7 +43,8 @@ interface AppContextType {
   
   // Consultation Modal (From THWEBSHOP: Nhận tư vấn miễn phí)
   consultationModalOpen: boolean;
-  openConsultation: () => void;
+  selectedConsultationTemplate: WebsiteTemplate | null;
+  openConsultation: (template?: WebsiteTemplate | unknown) => void;
   closeConsultation: () => void;
 
   // Toast notifications
@@ -64,6 +65,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activePreviewTemplate, setActivePreviewTemplate] = useState<WebsiteTemplate | null>(null);
   const [checkoutIntent, setCheckoutIntent] = useState<CheckoutIntent | null>(null);
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
+  const [selectedConsultationTemplate, setSelectedConsultationTemplate] = useState<WebsiteTemplate | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Load from localStorage on mount
@@ -235,7 +237,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCheckoutIntent(null);
   };
 
-  const openConsultation = () => setConsultationModalOpen(true);
+  const openConsultation = (template?: WebsiteTemplate | unknown) => {
+    if (template && typeof template === 'object' && 'id' in (template as any)) {
+      setSelectedConsultationTemplate(template as WebsiteTemplate);
+    } else if (!selectedConsultationTemplate && templates.length > 0) {
+      setSelectedConsultationTemplate(templates[0]);
+    }
+    setConsultationModalOpen(true);
+  };
   const closeConsultation = () => setConsultationModalOpen(false);
 
   return (
@@ -267,6 +276,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         openCheckout,
         closeCheckout,
         consultationModalOpen,
+        selectedConsultationTemplate,
         openConsultation,
         closeConsultation,
         toastMessage,

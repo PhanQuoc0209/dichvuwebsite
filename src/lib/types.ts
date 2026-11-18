@@ -13,8 +13,10 @@ export type WebsiteCategory =
   | 'Thủ công & Quà tặng'
   | 'Công nghệ & Điện máy'
   | 'Nội thất & Gia dụng'
+  | 'Đồ gia dụng - Sinh hoạt'
   | 'Thể thao & Dịch vụ'
-  | 'Sức khỏe & Yến sào';
+  | 'Sức khỏe & Yến sào'
+  | (string & {});
 
 export interface WebsiteTemplate {
   id: string;
