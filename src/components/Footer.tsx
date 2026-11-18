@@ -2,198 +2,161 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Phone, Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, ShieldCheck, Heart, Sparkles } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-[var(--line)] bg-[#0a0524]/90 backdrop-blur-xl pt-20 pb-12 overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-[radial-gradient(ellipse_at_center,rgba(111,120,255,0.08)_0%,transparent_70%)] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <footer className="relative z-10 border-t border-slate-200 bg-slate-50 text-slate-700 pt-16 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 pb-16 border-b border-[var(--line)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-200">
           {/* Brand Column */}
-          <div className="lg:col-span-2 flex flex-col justify-between">
-            <div>
-              <Link href="/" className="flex items-center gap-3 group">
-                <span className="logo-orb group-hover:scale-105 transition-transform" />
-                <div className="flex flex-col">
-                  <span className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
-                    THWEBSHOP
-                  </span>
-                  <span className="text-[10px] font-mono text-[var(--accent-mint)] font-semibold tracking-wider">
-                    Studio® · Thiết Kế Website Chuẩn SEO
-                  </span>
-                </div>
-              </Link>
-              <p className="mt-4 text-xs sm:text-sm text-[var(--ink-2)] leading-relaxed max-w-sm">
-                Đồng hành chuyển đổi số cùng doanh nghiệp. Chuyên cung cấp dịch vụ thiết kế website chuyên nghiệp, website bán hàng, landing page và phần mềm theo yêu cầu.
-              </p>
-            </div>
+          <div className="lg:col-span-2 space-y-4">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center p-1.5 shadow-sm">
+                <svg
+                  className="w-4 h-4 text-white"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 8l4 8 4-8 4 8 4-8" />
+                </svg>
+              </div>
+              <div className="flex items-baseline">
+                <span className="text-2xl font-black text-slate-950 font-sans tracking-tight">pvq</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16] mx-0.5 inline-block" />
+                <span className="text-2xl font-extrabold text-slate-950 tracking-tight font-sans">web</span>
+              </div>
+            </Link>
+            
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm">
+              Nền tảng kho mẫu website chất lượng cao, tối ưu chuẩn SEO Google, tương thích 100% mobile và tích hợp thanh toán VietQR tự động. Bàn giao nhanh chóng trong 24 giờ.
+            </p>
 
-            <div className="mt-6 space-y-2 text-xs font-mono text-[var(--ink-3)]">
+            <div className="space-y-2 text-xs text-slate-600 pt-2 font-medium">
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[var(--accent-mint)]" />
-                <span className="text-white">Hotline: 0968.xxx.xxx</span>
+                <Phone className="w-3.5 h-3.5 text-lime-600" />
+                <span className="text-slate-900 font-bold">Hotline: 0981.427.229</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[var(--peri-2)]" />
-                <span>Email: hotro@thwebshop.com</span>
-              </div>
-              <div className="flex items-center gap-2 pt-2">
-                <span className="live-dot" />
-                <span className="text-[11px] text-[var(--accent-mint)]">Hệ thống máy chủ hoạt động 99.98% SLA</span>
+                <Mail className="w-3.5 h-3.5 text-lime-600" />
+                <span>Email: hello@pvqweb.vn</span>
               </div>
             </div>
           </div>
 
-          {/* Links Column 1: Kho Giao Diện */}
+          {/* Links Column 1: Mẫu website */}
           <div>
-            <h4 className="text-xs font-mono text-[var(--ink-3)] uppercase tracking-wider mb-4">
-              Mẫu Website
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
+              Mẫu Website Hot
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link href="/explore?cat=E-commerce" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Fashion Store (750k)
+                <Link href="/" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Wolf Terra — Gốm Sứ
                 </Link>
               </li>
               <li>
-                <Link href="/explore?cat=Business" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Interior Living (800k)
+                <Link href="/" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Wolf PC — Máy Tính Gaming
                 </Link>
               </li>
               <li>
-                <Link href="/explore?cat=Restaurant" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Restaurant Premium (1.2tr)
+                <Link href="/" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Maison Vell — 3D Runway
                 </Link>
               </li>
               <li>
-                <Link href="/explore?cat=Real Estate" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Real Estate Pro (1.2tr)
+                <Link href="/" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Offcut Streetwear 3D
                 </Link>
               </li>
               <li>
-                <Link href="/explore?cat=Beauty" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Beauty & Skincare (750k)
+                <Link href="/" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  VirtualFit — visionOS
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Links Column 2: Giải Pháp */}
+          {/* Links Column 2: Dịch vụ */}
           <div>
-            <h4 className="text-xs font-mono text-[var(--ink-3)] uppercase tracking-wider mb-4">
-              Giải Pháp Trọn Gói
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
+              Dịch Vụ pvq.web
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link href="/pricing" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Landing Page (1.8tr)
+                <Link href="/services" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Thiết Kế Web Theo Yêu Cầu
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Web Doanh Nghiệp (3.5tr)
+                <Link href="/pricing" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Bảng Giá Trọn Gói
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Web Bán Hàng E-com (5.5tr)
+                <Link href="/services" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Tối Ưu Chuẩn SEO Google
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Web App & POS (Từ 8tr)
+                <Link href="/services" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Tích Hợp VietQR & MoMo
                 </Link>
               </li>
               <li>
-                <Link href="/custom-design" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Lập Trình Theo Yêu Cầu
+                <Link href="/custom-design" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Lập Trình Web App / POS
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Links Column 3: Dự Án Tiêu Biểu */}
+          {/* Links Column 3: Hỗ trợ */}
           <div>
-            <h4 className="text-xs font-mono text-[var(--ink-3)] uppercase tracking-wider mb-4">
-              Dự Án Đã Làm
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm">
-              <li>
-                <Link href="/services" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  WebApp Quản Lý Thú Y
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Dự Án BARKIT.VN
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Dự Án Cine Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Bàn Làm Việc Khách Hàng
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Links Column 4: Hỗ Trợ & Chính Sách */}
-          <div>
-            <h4 className="text-xs font-mono text-[var(--ink-3)] uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
               Hỗ Trợ & Chính Sách
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link href="/about" className="text-[var(--ink-2)] hover:text-white transition-colors">
+                <Link href="/about" className="text-slate-600 hover:text-slate-950 transition-colors">
                   Về Chúng Tôi
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-[var(--ink-2)] hover:text-white transition-colors">
-                  Liên Hệ & Báo Giá
+                <Link href="/contact" className="text-slate-600 hover:text-slate-950 transition-colors">
+                  Liên Hệ & Bản Đồ
                 </Link>
               </li>
               <li>
-                <span className="text-[11px] font-mono text-[var(--accent-mint)] px-2 py-0.5 rounded bg-[var(--accent-mint)]/10 border border-[var(--accent-mint)]/20 block w-fit mt-1">
-                  Bảo Hành Trọn Đời 24/7
-                </span>
+                <span className="text-slate-600">Bảo Hành Kỹ Thuật Trọn Đời</span>
+              </li>
+              <li>
+                <span className="text-slate-600">Tặng Tên Miền & Hosting SSD</span>
+              </li>
+              <li>
+                <span className="text-slate-600">Hỗ Trợ 24/7 Qua Zalo</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Legal Row */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 text-xs text-[var(--ink-3)]">
-          <div className="font-mono">
-            © 2026 THWEBSHOP & Nectarline Studio®. Bản quyền thuộc về THWEBSHOP.
+        {/* Bottom copyright */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div>
+            © {new Date().getFullYear()} <strong>pvq.web</strong>. Tất cả quyền được bảo lưu.
           </div>
           <div className="flex items-center gap-6">
-            <Link href="/contact" className="hover:text-white transition-colors">
-              Chính Sách Bảo Mật
-            </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
-              Điều Khoản Dịch Vụ
-            </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
-              Chính Sách Hoàn Tiền
-            </Link>
+            <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Máy chủ ổn định 99.99% SLA
+            </span>
           </div>
-        </div>
-
-        {/* Wordmark */}
-        <div
-          aria-hidden="true"
-          className="select-none pointer-events-none mt-12 text-center text-[16vw] font-light leading-none tracking-tighter opacity-15 bg-gradient-to-b from-[rgba(210,195,255,0.4)] to-transparent bg-clip-text text-transparent"
-        >
-          THWEBSHOP
         </div>
       </div>
     </footer>

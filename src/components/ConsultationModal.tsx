@@ -56,7 +56,7 @@ export default function ConsultationModal() {
                 </div>
                 <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400 truncate max-w-[180px]">
                   <Lock className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
-                  <span className="truncate">{tpl?.domainPreview || `${tpl?.slug || 'demo'}.mrweb.vn`}</span>
+                  <span className="truncate">{tpl?.domainPreview || `${tpl?.slug || 'demo'}.pvq.web`}</span>
                 </div>
               </div>
 
@@ -143,7 +143,7 @@ export default function ConsultationModal() {
               </div>
               <h3 className="text-xl font-bold text-slate-900">Tiếp Nhận Thành Công!</h3>
               <p className="text-sm text-slate-600 max-w-sm mx-auto">
-                Cảm ơn <strong>{fullName || 'Quý khách'}</strong>. Đội ngũ kỹ thuật Mr Web sẽ gọi điện tư vấn và gửi demo trực tiếp qua số <strong>{phone}</strong> trong ít phút!
+                Cảm ơn <strong>{fullName || 'Quý khách'}</strong>. Đội ngũ kỹ thuật pvq.web sẽ gọi điện tư vấn và gửi demo trực tiếp qua số <strong>{phone}</strong> trong ít phút!
               </p>
             </div>
           ) : (
@@ -153,7 +153,7 @@ export default function ConsultationModal() {
                   Nhận tư vấn mẫu {tpl?.name}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  Để lại thông tin, Mr Web sẽ liên hệ lại sớm nhất.
+                  Để lại thông tin, pvq.web sẽ liên hệ lại sớm nhất.
                 </p>
               </div>
 

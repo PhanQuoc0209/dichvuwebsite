@@ -1,13 +1,11 @@
 'use client';
 
 import React, { useState, useMemo, Suspense } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { WebsiteTemplate } from '@/lib/types';
 import { 
   Sparkles, Tag, ChevronDown, ArrowUpDown, Eye, 
-  Lock, Check, ArrowRight, RotateCcw
+  Lock, Check, RotateCcw
 } from 'lucide-react';
 import MiniLiveWebScreen from '@/components/MiniLiveWebScreen';
 
@@ -175,23 +173,23 @@ function ExploreContent() {
   const selectedTypeLabel = TEMPLATE_TYPES.find((t) => t.key === selectedType)?.label || 'Loại mẫu';
 
   return (
-    <div className="min-h-screen pt-24 sm:pt-28 pb-24 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-white text-slate-900 pb-24 font-sans">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-4 sm:pt-6">
         
         {/* ========================================================
-            1. HEADING: MẪU WEBSITE (EXACT MATCH SEC_08.JPG)
+            1. HEADING: MẪU WEBSITE (MATCHING IMAGE 4)
             ======================================================== */}
         <div className="space-y-1">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight font-sans">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight font-sans">
             Mẫu Website
           </h1>
-          <p className="text-sm sm:text-base font-semibold text-slate-300 pt-3">
+          <p className="text-sm sm:text-base font-bold text-slate-800 pt-3">
             Chọn theo tiêu chí
           </p>
         </div>
 
         {/* ========================================================
-            2. Ô CHỌN MỤC ĐƠN GIẢN (MATCHING THE 5 FILTER BOXES IN VIDEO)
+            2. Ô CHỌN MỤC ĐƠN GIẢN (MATCHING THE 5 FILTER BOXES IN IMAGE 4)
             ======================================================== */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 relative z-30">
           
@@ -200,11 +198,11 @@ function ExploreContent() {
             onClick={() => setIsNewFilter(!isNewFilter)}
             className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
               isNewFilter
-                ? 'bg-white text-slate-950 border-white shadow-md'
-                : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/25'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
             }`}
           >
-            <Sparkles className={`w-3.5 h-3.5 ${isNewFilter ? 'text-amber-500' : 'text-slate-300'}`} />
+            <Sparkles className={`w-3.5 h-3.5 ${isNewFilter ? 'text-amber-300' : 'text-slate-600'}`} />
             <span>Mẫu mới</span>
           </button>
 
@@ -213,11 +211,11 @@ function ExploreContent() {
             onClick={() => setIsSaleFilter(!isSaleFilter)}
             className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
               isSaleFilter
-                ? 'bg-white text-slate-950 border-white shadow-md'
-                : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/25'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
             }`}
           >
-            <Tag className={`w-3.5 h-3.5 ${isSaleFilter ? 'text-red-500' : 'text-slate-300'}`} />
+            <Tag className={`w-3.5 h-3.5 ${isSaleFilter ? 'text-red-400' : 'text-slate-600'}`} />
             <span>Khuyến mãi</span>
           </button>
 
@@ -232,8 +230,8 @@ function ExploreContent() {
               }}
               className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
                 selectedCategory !== 'All'
-                  ? 'bg-white text-slate-950 border-white shadow-md'
-                  : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/25'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
               }`}
             >
               <span>{selectedCategory === 'All' ? 'Danh mục' : selectedCategoryLabel}</span>
@@ -259,7 +257,7 @@ function ExploreContent() {
                     >
                       <div className="flex items-center gap-2.5">
                         <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-lime-600 bg-lime-500' : 'border-slate-400'
+                          isSelected ? 'border-lime-600 bg-[#84cc16]' : 'border-slate-400'
                         }`}>
                           {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                         </span>
@@ -284,8 +282,8 @@ function ExploreContent() {
               }}
               className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
                 selectedPricePreset !== 0 || priceMinInput || priceMaxInput
-                  ? 'bg-white text-slate-950 border-white shadow-md'
-                  : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/25'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
               }`}
             >
               <span>Mức giá</span>
@@ -348,7 +346,7 @@ function ExploreContent() {
                       >
                         <div className="flex items-center gap-2">
                           <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                            isSelected ? 'border-lime-600 bg-lime-500' : 'border-slate-400'
+                            isSelected ? 'border-lime-600 bg-[#84cc16]' : 'border-slate-400'
                           }`}>
                             {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                           </span>
@@ -374,8 +372,8 @@ function ExploreContent() {
               }}
               className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
                 selectedType !== 'all'
-                  ? 'bg-white text-slate-950 border-white shadow-md'
-                  : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/25'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
               }`}
             >
               <span>{selectedType === 'all' ? 'Loại mẫu' : selectedTypeLabel}</span>
@@ -416,7 +414,7 @@ function ExploreContent() {
                 setPriceMaxInput('');
                 setSelectedType('all');
               }}
-              className="px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1.5 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Đặt lại</span>
@@ -425,11 +423,11 @@ function ExploreContent() {
         </div>
 
         {/* ========================================================
-            3. SUB-ROW: COUNT & SẮP XẾP (MATCHING SEC_08.JPG)
+            3. SUB-ROW: COUNT & SẮP XẾP (MATCHING IMAGE 4)
             ======================================================== */}
-        <div className="flex items-center justify-between pt-2 border-b border-white/10 pb-4 text-xs sm:text-sm text-slate-400 relative z-20">
+        <div className="flex items-center justify-between pt-2 border-b border-slate-200 pb-4 text-xs sm:text-sm text-slate-500 relative z-20">
           <div>
-            Hiển thị <strong className="text-white font-bold">{filteredTemplates.length}</strong> / {templates.length} giao diện
+            Hiển thị <strong className="text-slate-900 font-bold">{filteredTemplates.length}</strong> / {templates.length} giao diện
           </div>
 
           {/* Dropdown: Sắp xếp */}
@@ -441,7 +439,7 @@ function ExploreContent() {
                 setPriceOpen(false);
                 setTypeOpen(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-colors shadow-sm"
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
               <span>Sắp xếp</span>
@@ -477,7 +475,7 @@ function ExploreContent() {
         </div>
 
         {/* ========================================================
-            4. PRODUCTS GRID (MATCHING SEC_16.JPG & SEC_22.JPG)
+            4. PRODUCTS GRID (MATCHING IMAGE 4 PIXEL-PERFECT)
             ======================================================== */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredTemplates.map((template) => {
@@ -486,12 +484,12 @@ function ExploreContent() {
             return (
               <div
                 key={template.id}
-                className="group rounded-2xl bg-[#140b38]/85 border border-white/10 hover:border-lime-400/50 shadow-xl hover:shadow-2xl hover:shadow-lime-500/10 overflow-hidden transition-all duration-300 flex flex-col justify-between"
+                className="group rounded-2xl bg-white border border-slate-200/90 hover:border-lime-500/60 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 {/* TOP: BROWSER WINDOW MOCKUP */}
                 <div>
                   {/* macOS Browser bar */}
-                  <div className="bg-[#1c1c1f] px-3.5 py-2 flex items-center justify-between border-b border-white/10">
+                  <div className="bg-[#1c1c1f] px-3.5 py-2 flex items-center justify-between border-b border-slate-800">
                     <div className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
                       <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
@@ -500,7 +498,7 @@ function ExploreContent() {
                     {/* Domain pill with SSL lock */}
                     <div className="flex items-center gap-1 px-3 py-0.5 rounded-full bg-black/60 text-[10px] font-mono text-slate-300 max-w-[210px] truncate">
                       <Lock className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
-                      <span className="truncate">{template.domainPreview || `${template.slug}.mrweb.vn`}</span>
+                      <span className="truncate">{template.domainPreview || `${template.slug}.pvq.web`}</span>
                     </div>
                     <div className="w-6" />
                   </div>
@@ -508,7 +506,7 @@ function ExploreContent() {
                   {/* SCREEN PREVIEW */}
                   <div
                     onClick={() => openLiveDemo(template)}
-                    className="relative aspect-[16/10] bg-slate-950 overflow-hidden cursor-pointer"
+                    className="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer"
                   >
                     {is3D ? (
                       /* Live Interactive Screen */
@@ -543,17 +541,17 @@ function ExploreContent() {
                 </div>
 
                 {/* BOTTOM: CARD BODY & ACTIONS */}
-                <div className="p-4 sm:p-5 space-y-4">
+                <div className="p-4 sm:p-5 space-y-4 bg-white">
                   {/* Title */}
                   <h3
                     onClick={() => openLiveDemo(template)}
-                    className="text-base sm:text-lg font-bold text-white group-hover:text-lime-400 transition-colors cursor-pointer truncate"
+                    className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-lime-700 transition-colors cursor-pointer truncate"
                   >
                     {template.name}
                   </h3>
 
                   {/* Price & Action Buttons */}
-                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
                     {/* Price column */}
                     <div>
                       {template.originalPriceVND && template.originalPriceVND > template.priceVND ? (
@@ -561,27 +559,27 @@ function ExploreContent() {
                           <span className="text-xs text-slate-400 line-through">
                             {formatPrice(template.originalPriceVND)}
                           </span>
-                          <span className="text-base sm:text-lg font-extrabold text-red-400 tracking-tight">
+                          <span className="text-base sm:text-lg font-extrabold text-red-600 tracking-tight">
                             {formatPrice(template.priceVND)}
                           </span>
                         </div>
                       ) : (
                         <div className="flex flex-col">
-                          <span className="text-[11px] text-slate-400 font-medium">Giá từ</span>
-                          <span className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                          <span className="text-[11px] text-slate-500 font-medium">Giá từ</span>
+                          <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
                             {formatPrice(template.priceVND)}
                           </span>
                         </div>
                       )}
                     </div>
 
-                    {/* Action buttons matching video */}
+                    {/* Action buttons matching Image 4 */}
                     <div className="flex items-center gap-2">
                       {/* Square Eye Button (Xem thử) */}
                       <button
                         onClick={() => openLiveDemo(template)}
                         title="Xem thử giao diện tương tác"
-                        className="w-10 h-10 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-200 hover:text-white transition-all active:scale-95"
+                        className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-slate-950 transition-all active:scale-95 shadow-sm"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -589,7 +587,7 @@ function ExploreContent() {
                       {/* Lime Green Button (Dùng mẫu này) */}
                       <button
                         onClick={() => openConsultation(template)}
-                        className="px-4 py-2.5 rounded-lg bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-md shadow-lime-500/25 active:scale-95"
+                        className="px-4 py-2.5 rounded-lg bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
                       >
                         <span>Dùng mẫu này</span>
                       </button>
@@ -601,30 +599,6 @@ function ExploreContent() {
           })}
         </div>
 
-        {/* Empty state */}
-        {filteredTemplates.length === 0 && (
-          <div className="p-16 text-center space-y-4 rounded-2xl bg-white/5 border border-white/10">
-            <h4 className="text-xl font-bold text-white">Không tìm thấy mẫu phù hợp</h4>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
-              Không có mẫu website nào thỏa mãn tất cả tiêu chí lọc đã chọn. Vui lòng bấm &ldquo;Đặt lại&rdquo; để xem tất cả kho mẫu.
-            </p>
-            <button
-              onClick={() => {
-                setIsNewFilter(false);
-                setIsSaleFilter(false);
-                setIs3DFilter(false);
-                setSelectedCategory('All');
-                setSelectedPricePreset(0);
-                setPriceMinInput('');
-                setPriceMaxInput('');
-                setSelectedType('all');
-              }}
-              className="px-4 py-2 rounded-lg bg-lime-500 text-slate-950 font-bold text-xs hover:bg-lime-400 transition-colors"
-            >
-              Đặt lại bộ lọc
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -632,7 +606,7 @@ function ExploreContent() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen pt-32 text-center text-white">Đang tải kho mẫu website...</div>}>
+    <Suspense fallback={<div className="min-h-screen pt-32 text-center text-slate-900">Đang tải kho mẫu website pvq.web...</div>}>
       <ExploreContent />
     </Suspense>
   );

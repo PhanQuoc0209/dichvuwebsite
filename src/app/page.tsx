@@ -1,408 +1,600 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { THWEBSHOP_PACKAGES, THWEBSHOP_PROJECTS } from '@/lib/data';
-import StudioDashboardPreview from '@/components/StudioDashboardPreview';
-import TypingTerminal from '@/components/TypingTerminal';
-import MiniLiveWebScreen from '@/components/MiniLiveWebScreen';
+import { WebsiteTemplate } from '@/lib/types';
 import { 
-  ArrowRight, ArrowUpRight, Sparkles, Monitor, Smartphone, 
-  Layers, CheckCircle2, Shield, Zap, TrendingUp, Compass, 
-  ExternalLink, ChevronDown, Check, Star, Gift, Phone, Code2, 
-  ShoppingBag, Calendar, HelpCircle, Lock, Eye 
+  Sparkles, Tag, ChevronDown, ArrowUpDown, Eye, 
+  Lock, Check, ArrowRight, RotateCcw, ShieldCheck, 
+  Zap, Clock, Phone, Gift, HelpCircle, CheckCircle2, 
+  Settings, ShoppingBag, Smartphone
 } from 'lucide-react';
+import MiniLiveWebScreen from '@/components/MiniLiveWebScreen';
 
-export default function HomePage() {
-  const { templates, openLiveDemo, openCheckout, openConsultation, formatPrice, currency } = useApp();
+// Categories matching mrweb.vn video dropdown (sec_10.jpg)
+const CATEGORIES = [
+  { key: 'All', name: 'Tất cả danh mục' },
+  { key: 'Doanh nghiệp', name: 'Doanh nghiệp & Công ty' },
+  { key: 'Bất động sản', name: 'Bất động sản - Xây dựng' },
+  { key: 'Thời trang', name: 'Thời trang - Trang sức' },
+  { key: 'Du lịch', name: 'Du lịch & Khách sạn' },
+  { key: 'Mỹ phẩm', name: 'Mỹ phẩm - Làm đẹp' },
+  { key: 'Thực phẩm', name: 'Thực phẩm - Nhà hàng' },
+  { key: 'Đồ gia dụng', name: 'Đồ gia dụng - Sinh hoạt' },
+  { key: 'Công nghệ', name: 'Công nghệ & Điện máy' },
+  { key: 'Thể thao', name: 'Thể thao & Dịch vụ' },
+  { key: 'Sức khỏe', name: 'Sức khỏe & Yến sào' },
+  { key: 'Thủ công', name: 'Thủ công & Quà tặng' },
+  { key: '3D Live', name: 'Mẫu 3D Runway Interactive' },
+];
 
-  const featuredTemplates = templates.slice(0, 8);
+const CATEGORY_MAP: Record<string, string[]> = {
+  'Doanh nghiệp': ['business', 'doanh nghiệp'],
+  'Bất động sản': ['real estate', 'bất động sản', 'xây dựng'],
+  'Thời trang': ['e-commerce', 'thời trang', 'trang sức', 'clothing', 'fashion', 'runway', 'fit'],
+  'Du lịch': ['hotel', 'du lịch', 'khách sạn'],
+  'Mỹ phẩm': ['beauty', 'mỹ phẩm', 'làm đẹp', 'spa'],
+  'Thực phẩm': ['restaurant', 'thực phẩm', 'nhà hàng', 'f&b', 'coffee', 'cafe'],
+  'Đồ gia dụng': ['interior', 'đồ gia dụng', 'sinh hoạt', 'nội thất', 'home', 'cookware', 'bed'],
+  'Công nghệ': ['technology', 'công nghệ', 'điện máy', 'pc', 'music'],
+  'Thể thao': ['sport', 'thể thao'],
+  'Sức khỏe': ['health', 'sức khỏe', 'yến sào'],
+  'Thủ công': ['craft', 'thủ công', 'quà tặng', 'gốm', 'terra'],
+};
 
+const PRICE_PRESETS = [
+  { label: 'Tất cả mức giá', min: 0, max: Infinity },
+  { label: 'Dưới 1 triệu', min: 0, max: 1000000 },
+  { label: '1 – 1,5 triệu', min: 1000000, max: 1500000 },
+  { label: '1,5 – 2 triệu', min: 1500000, max: 2000000 },
+  { label: 'Trên 2 triệu', min: 2000000, max: Infinity },
+];
+
+const TEMPLATE_TYPES = [
+  { key: 'all', label: 'Tất cả loại mẫu' },
+  { key: '3d', label: '3D Live Runway (Tương tác vật lý)' },
+  { key: 'Multi Page', label: 'Multi Page (Đa trang chuẩn SEO)' },
+  { key: 'One Page', label: 'One Page (Landing Page chuyển đổi)' },
+];
+
+function HomeContent() {
+  const { templates, openLiveDemo, openConsultation, formatPrice } = useApp();
+  const searchParams = useSearchParams();
+  const initialStatus = searchParams.get('status') || '';
+
+  // Filter states
+  const [isNewFilter, setIsNewFilter] = useState(false);
+  const [isSaleFilter, setIsSaleFilter] = useState(false);
+  const [is3DFilter, setIs3DFilter] = useState(initialStatus === '3d');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedPricePreset, setSelectedPricePreset] = useState<number>(0);
+  const [priceMinInput, setPriceMinInput] = useState<string>('');
+  const [priceMaxInput, setPriceMaxInput] = useState<string>('');
+  const [selectedType, setSelectedType] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('featured');
+
+  // Dropdown toggles
+  const [catOpen, setCatOpen] = useState(false);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const categoriesList = [
-    { name: 'Thời Trang & Bán Lẻ', slug: 'E-commerce', count: 14, img: 'https://thwebshop.com/frontend/assets/img/template-1.webp' },
-    { name: 'Kiến Trúc & Nội Thất', slug: 'Business', count: 12, img: 'https://thwebshop.com/frontend/assets/img/template-2.webp' },
-    { name: 'Nhà Hàng & Ẩm Thực', slug: 'Restaurant', count: 8, img: 'https://thwebshop.com/frontend/assets/img/template-3.webp' },
-    { name: 'Bất Động Sản', slug: 'Real Estate', count: 8, img: 'https://thwebshop.com/frontend/assets/img/template-4.webp' },
-    { name: 'Du Lịch & Khách Sạn', slug: 'Hotel', count: 9, img: 'https://thwebshop.com/frontend/assets/img/template-5.webp' },
-    { name: 'Làm Đẹp & Mỹ Phẩm', slug: 'Beauty', count: 7, img: 'https://thwebshop.com/frontend/assets/img/template-8.webp' },
-    { name: 'Giáo Dục & Khóa Học', slug: 'Education', count: 6, img: 'https://thwebshop.com/frontend/assets/img/template-6.webp' },
-    { name: 'Công Nghệ & Web App', slug: 'Landing Page', count: 16, img: 'https://thwebshop.com/frontend/assets/img/template-7.webp' },
-  ];
-
-  const faqs = [
-    {
-      q: 'Chi phí thiết kế website hoặc phát triển phần mềm là bao nhiêu?',
-      a: 'Chi phí phụ thuộc vào quy mô, tính năng và mức độ tùy chỉnh của từng dự án. Khách hàng có thể chọn mẫu có sẵn với giá siêu ưu đãi từ 750.000 đ – 1.200.000 đ, hoặc gói thiết kế trọn gói từ 1.800.000 đ – 5.500.000 đ tặng kèm tên miền quốc tế .com và hosting SSD NVMe 1 năm.'
-    },
-    {
-      q: 'Thời gian hoàn thành một website hoặc dự án thường mất bao lâu?',
-      a: 'Đối với website chọn mẫu có sẵn, chúng tôi kích hoạt và bàn giao trong 24 – 48 giờ. Đối với dự án thiết kế trọn gói theo yêu cầu, thời gian trung bình từ 3 – 7 ngày làm việc.'
-    },
-    {
-      q: 'Website có tương thích tốt với điện thoại di động và máy tính bảng không?',
-      a: '100% website do THWEBSHOP phát triển đều chuẩn Responsive Mobile-First, tự động co giãn tối ưu trên mọi màn hình điện thoại iPhone, Android, iPad và màn hình máy tính.'
-    },
-    {
-      q: 'Website có được tối ưu SEO và tốc độ tải trang không?',
-      a: 'Tất cả mã nguồn đều được tối ưu chuẩn SEO on-page của Google, cấu trúc thẻ meta, sơ đồ sitemap XML, và đạt điểm tốc độ cao trên Google PageSpeed Insights.'
-    },
-    {
-      q: 'Sau khi bàn giao, tôi có thể tự cập nhật nội dung được không?',
-      a: 'Chắc chắn được. Chúng tôi trang bị trang quản trị trực quan hoàn toàn bằng tiếng Việt, kèm video hướng dẫn 1-1 để bạn có thể tự thay đổi bài viết, sản phẩm, giá bán, hình ảnh bất cứ lúc nào.'
+  // Compute category item counts
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: templates.length };
+    for (const cat of CATEGORIES) {
+      if (cat.key === 'All') continue;
+      counts[cat.key] = templates.filter((t) => {
+        if (cat.key === '3D Live') {
+          return ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(t.demoType);
+        }
+        const keywords = CATEGORY_MAP[cat.key] || [cat.key.toLowerCase()];
+        return keywords.some(k => 
+          t.category.toLowerCase().includes(k) || 
+          t.name.toLowerCase().includes(k) ||
+          t.tagline.toLowerCase().includes(k)
+        );
+      }).length;
     }
-  ];
+    return counts;
+  }, [templates]);
+
+  // Compute price preset counts
+  const pricePresetCounts = useMemo(() => {
+    return PRICE_PRESETS.map((preset) => {
+      if (preset.max === Infinity && preset.min === 0) return templates.length;
+      return templates.filter((t) => t.priceVND >= preset.min && t.priceVND <= preset.max).length;
+    });
+  }, [templates]);
+
+  // Filter logic
+  const filteredTemplates = useMemo(() => {
+    return templates.filter((t) => {
+      // 1. Mới filter
+      if (isNewFilter && !t.isNew && !t.badgeText?.toLowerCase().includes('mới')) {
+        return false;
+      }
+      // 2. Khuyến mãi filter
+      if (isSaleFilter && !t.isSale && !t.discountPercent && !t.originalPriceVND) {
+        return false;
+      }
+      // 3. 3D Live filter
+      if (is3DFilter) {
+        const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(t.demoType);
+        if (!is3D) return false;
+      }
+
+      // 4. Category filter
+      if (selectedCategory !== 'All') {
+        if (selectedCategory === '3D Live') {
+          const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(t.demoType);
+          if (!is3D) return false;
+        } else {
+          const keywords = CATEGORY_MAP[selectedCategory] || [selectedCategory.toLowerCase()];
+          const catMatch = keywords.some(k => 
+            t.category.toLowerCase().includes(k) || 
+            t.name.toLowerCase().includes(k) ||
+            t.tagline.toLowerCase().includes(k)
+          );
+          if (!catMatch) return false;
+        }
+      }
+
+      // 5. Price filter
+      const minVal = priceMinInput ? parseFloat(priceMinInput) * 1000000 : PRICE_PRESETS[selectedPricePreset].min;
+      const maxVal = priceMaxInput ? parseFloat(priceMaxInput) * 1000000 : PRICE_PRESETS[selectedPricePreset].max;
+      if (t.priceVND < minVal || t.priceVND > maxVal) {
+        return false;
+      }
+
+      // 6. Type filter
+      if (selectedType !== 'all') {
+        if (selectedType === '3d') {
+          const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(t.demoType);
+          if (!is3D) return false;
+        } else if (t.templateType && !t.templateType.toLowerCase().includes(selectedType.toLowerCase())) {
+          return false;
+        }
+      }
+
+      return true;
+    }).sort((a, b) => {
+      if (sortBy === 'price-asc') return a.priceVND - b.priceVND;
+      if (sortBy === 'price-desc') return b.priceVND - a.priceVND;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+      return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
+    });
+  }, [
+    templates, isNewFilter, isSaleFilter, is3DFilter,
+    selectedCategory, selectedPricePreset, priceMinInput, priceMaxInput,
+    selectedType, sortBy
+  ]);
+
+  const selectedCategoryLabel = CATEGORIES.find((c) => c.key === selectedCategory)?.name || 'Danh mục';
+  const selectedTypeLabel = TEMPLATE_TYPES.find((t) => t.key === selectedType)?.label || 'Loại mẫu';
 
   return (
-    <div className="space-y-28 sm:space-y-36 pb-20">
-      {/* SECTION 1: HERO */}
-      <section className="relative min-h-[90vh] flex flex-col justify-center px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14">
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Headlines & CTAs */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(120,124,220,0.18)] border border-[rgba(200,200,255,0.2)] backdrop-blur-md">
-              <span className="live-dot" />
-              <span className="text-xs font-mono text-[var(--ink-2)]">
-                THWEBSHOP & Nectarline Studio · Đồng Hành Chuyển Đổi Số
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-light tracking-tight text-white leading-[1.08]">
-                Biến ý tưởng thành <br />
-                <span className="serif-italic text-[var(--peri-2)] font-normal">
-                  sản phẩm số thực tế.
-                </span>
-              </h1>
-              <p className="text-lg sm:text-xl font-light text-[var(--ink-2)] max-w-xl leading-relaxed pt-2">
-                Từ website bán hàng, landing page chuyển đổi đến hệ thống quản lý chuyên sâu cho doanh nghiệp của bạn. Giá trọn gói chỉ từ <strong>750.000 đ</strong>, tặng tên miền và hosting.
-              </p>
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <Link
-                href="/explore"
-                className="btn-primary"
-              >
-                <span>Xem Mẫu Giao Diện</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
-              <button
-                onClick={openConsultation}
-                className="btn-ghost"
-              >
-                <Sparkles className="w-4 h-4 text-[var(--accent-mint)]" />
-                <span>Nhận Tư Vấn Miễn Phí</span>
-              </button>
-            </div>
-
-            {/* Trust signals */}
-            <div className="pt-6 flex flex-wrap items-center gap-6 text-xs font-mono text-[var(--ink-3)]">
-              <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[var(--accent-mint)]" /> Tặng Tên Miền .COM & Hosting
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[var(--accent-mint)]" /> Kích Hoạt Trong 24h
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[var(--accent-mint)]" /> Bảo Hành Kỹ Thuật Trọn Đời
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Realistic Browser Mockup & Floating Scroll Card */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative z-10 rounded-3xl glass-surface border border-[var(--line-strong)] shadow-2xl p-2.5 overflow-hidden group">
-              {/* Browser chrome */}
-              <div className="h-8 px-3 rounded-t-xl bg-[#150d44] border-b border-white/10 flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-green-400/80" />
-                </div>
-                <div className="text-[10px] font-mono text-[var(--ink-3)]">
-                  thwebshop.com/mau-web
-                </div>
-                <div className="w-4" />
-              </div>
-
-              {/* Showcase Image with Floating Layer */}
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-black/50">
-                <img
-                  src="https://thwebshop.com/frontend/assets/img/template-1.webp"
-                  alt="Fashion Store Website Showcase"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0830] via-transparent to-transparent opacity-80" />
-                
-                {/* Floating pill over image */}
-                <div className="absolute bottom-4 left-4 right-4 p-3 rounded-2xl glass-nav border border-white/20 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-[var(--accent-mint)] block font-semibold">
-                      Mẫu Nổi Bật · 750.000 đ
-                    </span>
-                    <span className="text-xs font-semibold text-white">Fashion Store Boutique</span>
-                  </div>
-                  <button
-                    onClick={() => openLiveDemo(templates[0])}
-                    className="px-3 py-1.5 rounded-xl bg-[var(--peri)] text-white text-[11px] font-semibold hover:bg-[var(--peri-2)] transition-colors flex items-center gap-1 shadow-md"
-                  >
-                    <span>Xem Demo</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Bobbing Card */}
-            <div className="hidden sm:flex absolute -bottom-8 -right-6 w-52 h-40 rounded-3xl glass-card border border-[rgba(210,210,255,0.3)] p-4 flex-col justify-between shadow-2xl backdrop-blur-xl z-20 hover:-translate-y-1 transition-transform">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[var(--accent-mint)]">
-                <Gift className="w-3.5 h-3.5" />
-                <span>Quà Tặng Đi Kèm</span>
-              </div>
-              <div className="text-xs font-light text-white leading-tight">
-                Tặng Tên miền .com <br />
-                <span className="serif-italic text-[var(--peri-2)]">+ Hosting SSD 1 năm</span>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[10px] font-mono text-[var(--ink-3)]">
-                <span>Miễn phí 100%</span>
-                <ChevronDown className="w-4 h-4 text-white animate-bounce" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: TỪ Ý TƯỞNG THÀNH SẢN PHẨM (4 GIẢI PHÁP TỪ THWEBSHOP) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="chip-base text-[var(--peri-2)]">GIẢI PHÁP DÀNH CHO BẠN</span>
-          <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white">
-            Từ ý tưởng thành sản phẩm
-          </h2>
-          <p className="text-sm text-[var(--ink-2)]">
-            Website, Landing Page hay phần mềm — chúng tôi cùng bạn tìm ra giải pháp phù hợp và đưa nó vào vận hành thực tế.
+    <div className="min-h-screen bg-white text-slate-900 pb-24 font-sans">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-4 sm:pt-6">
+        
+        {/* ========================================================
+            1. HEADING: MẪU WEBSITE (EXACT MATCH IMAGE 4)
+            ======================================================== */}
+        <div className="space-y-1">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight font-sans">
+            Mẫu Website
+          </h1>
+          <p className="text-sm sm:text-base font-bold text-slate-800 pt-3">
+            Chọn theo tiêu chí
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            {
-              step: '01',
-              title: 'Thiết Kế Landing Page',
-              tagline: 'Được thiết kế để chuyển đổi',
-              desc: 'Tập trung vào một mục tiêu rõ ràng: thu hút sự chú ý, truyền tải giá trị và thúc đẩy khách hàng điền form, mua hàng ngay.',
-              link: '/explore?cat=Landing Page',
-              badge: 'Chuyển đổi cao'
-            },
-            {
-              step: '02',
-              title: 'Website Doanh Nghiệp',
-              tagline: 'Chuẩn thương hiệu uy tín',
-              desc: 'Giới thiệu công ty, hồ sơ năng lực, dịch vụ chuyên nghiệp, chuẩn SEO Google và khẳng định vị thế dẫn đầu trong ngành.',
-              link: '/explore?cat=Business',
-              badge: 'Chuẩn SEO'
-            },
-            {
-              step: '03',
-              title: 'Website Bán Hàng E-Commerce',
-              tagline: 'Cửa hàng online tự động hóa',
-              desc: 'Bán hàng đa kênh, giỏ hàng mượt mà, tích hợp thanh toán quét mã QR VietQR tự động, quản lý kho hàng và đơn hàng thông minh.',
-              link: '/explore?cat=E-commerce',
-              badge: 'Quét mã VietQR'
-            },
-            {
-              step: '04',
-              title: 'Phần Mềm & Web App',
-              tagline: 'May đo theo quy trình vận hành',
-              desc: 'Số hóa quản lý bán hàng POS, quản lý phòng khám thú y/y tế, hệ thống đặt phòng trực tuyến theo đúng nhu cầu riêng biệt.',
-              link: '/custom-design',
-              badge: 'May đo riêng'
-            }
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="p-6 rounded-3xl glass-card border border-[var(--line)] flex flex-col justify-between space-y-6 hover:border-[var(--peri-2)] transition-all"
+        {/* ========================================================
+            2. Ô CHỌN MỤC ĐƠN GIẢN (MATCHING THE 5 FILTER BOXES IN IMAGE 4)
+            ======================================================== */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 relative z-30">
+          
+          {/* 1. Mẫu mới */}
+          <button
+            onClick={() => setIsNewFilter(!isNewFilter)}
+            className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
+              isNewFilter
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
+            }`}
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${isNewFilter ? 'text-amber-300' : 'text-slate-600'}`} />
+            <span>Mẫu mới</span>
+          </button>
+
+          {/* 2. Khuyến mãi */}
+          <button
+            onClick={() => setIsSaleFilter(!isSaleFilter)}
+            className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
+              isSaleFilter
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
+            }`}
+          >
+            <Tag className={`w-3.5 h-3.5 ${isSaleFilter ? 'text-red-400' : 'text-slate-600'}`} />
+            <span>Khuyến mãi</span>
+          </button>
+
+          {/* 3. Danh mục ˅ (Matching sec_10.jpg) */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setCatOpen(!catOpen);
+                setPriceOpen(false);
+                setTypeOpen(false);
+                setSortOpen(false);
+              }}
+              className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
+                selectedCategory !== 'All'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
+              }`}
             >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-mono font-light text-[var(--peri-2)]">{item.step}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/10 text-[var(--accent-mint)]">
-                    {item.badge}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-white">{item.title}</h3>
-                  <div className="text-xs font-mono text-[var(--peri-2)] mt-0.5">{item.tagline}</div>
-                </div>
-                <p className="text-xs text-[var(--ink-2)] leading-relaxed">
-                  {item.desc}
-                </p>
+              <span>{selectedCategory === 'All' ? 'Danh mục' : selectedCategoryLabel}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Dropdown Menu (sec_10.jpg with radio and counters) */}
+            {catOpen && (
+              <div className="absolute top-full left-0 mt-2 w-72 max-h-80 overflow-y-auto bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-2 z-50 animate-in fade-in duration-150">
+                {CATEGORIES.map((cat) => {
+                  const count = categoryCounts[cat.key] || 0;
+                  const isSelected = selectedCategory === cat.key;
+                  return (
+                    <button
+                      key={cat.key}
+                      onClick={() => {
+                        setSelectedCategory(cat.key);
+                        setCatOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm text-left transition-colors ${
+                        isSelected ? 'bg-slate-100 font-bold text-slate-950' : 'hover:bg-slate-50 text-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                          isSelected ? 'border-lime-600 bg-[#84cc16]' : 'border-slate-400'
+                        }`}>
+                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </span>
+                        <span>{cat.name}</span>
+                      </div>
+                      <span className="text-xs text-slate-400 font-mono">{count}</span>
+                    </button>
+                  );
+                })}
               </div>
-
-              <Link
-                href={item.link}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--peri-2)] hover:text-white pt-3 border-t border-[var(--line)]"
-              >
-                <span>Xem chi tiết giải pháp</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 3: KHÁM PHÁ GIAO DIỆN (8 MẪU TỪ THWEBSHOP) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[var(--line)] pb-6">
-          <div>
-            <div className="chip-base text-[var(--peri-2)] mb-2">
-              KHO GIAO DIỆN THIẾT KẾ SẴN
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-white">
-              Khám phá giao diện phù hợp với doanh nghiệp của bạn
-            </h2>
-            <p className="text-sm text-[var(--ink-2)] max-w-xl mt-1">
-              Tham khảo những mẫu website được thiết kế theo nhiều lĩnh vực, tối ưu hiển thị trên desktop và mobile. Giá chỉ từ <strong>750.000 đ</strong>.
-            </p>
+            )}
           </div>
 
-          <Link
-            href="/explore"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--peri-2)] hover:text-white transition-colors"
-          >
-            <span>Xem tất cả mẫu giao diện</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          {/* 4. Mức giá ˅ (Matching frame_12s.jpg) */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setPriceOpen(!priceOpen);
+                setCatOpen(false);
+                setTypeOpen(false);
+                setSortOpen(false);
+              }}
+              className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
+                selectedPricePreset !== 0 || priceMinInput || priceMaxInput
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
+              }`}
+            >
+              <span>Mức giá</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${priceOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Dropdown Menu (frame_12s.jpg) */}
+            {priceOpen && (
+              <div className="absolute top-full left-0 mt-2 w-80 bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in duration-150 space-y-4">
+                {/* Inputs range */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <span>Giá thấp nhất</span>
+                    <span>Giá cao nhất</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <input
+                        type="number"
+                        placeholder="Từ"
+                        value={priceMinInput}
+                        onChange={(e) => setPriceMinInput(e.target.value)}
+                        className="w-full pl-3 pr-10 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-lime-500"
+                      />
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">triệu</span>
+                    </div>
+                    <span className="text-slate-400 text-xs">→</span>
+                    <div className="relative flex-1">
+                      <input
+                        type="number"
+                        placeholder="Đến"
+                        value={priceMaxInput}
+                        onChange={(e) => setPriceMaxInput(e.target.value)}
+                        className="w-full pl-3 pr-10 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-lime-500"
+                      />
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">triệu</span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-400">Đơn vị: triệu đồng. Có thể nhập số lẻ, ví dụ 1,5.</p>
+                </div>
+
+                {/* Presets */}
+                <div className="space-y-1 pt-2 border-t border-slate-100">
+                  <span className="text-xs font-bold text-slate-800 block mb-2">Khoảng giá có sẵn</span>
+                  {PRICE_PRESETS.map((preset, idx) => {
+                    const isSelected = selectedPricePreset === idx && !priceMinInput && !priceMaxInput;
+                    const count = pricePresetCounts[idx] || 0;
+                    return (
+                      <button
+                        key={preset.label}
+                        onClick={() => {
+                          setSelectedPricePreset(idx);
+                          setPriceMinInput('');
+                          setPriceMaxInput('');
+                          setPriceOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-left transition-colors ${
+                          isSelected ? 'bg-slate-100 font-bold text-slate-950' : 'hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                            isSelected ? 'border-lime-600 bg-[#84cc16]' : 'border-slate-400'
+                          }`}>
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+                          <span>{preset.label}</span>
+                        </div>
+                        <span className="text-xs text-slate-400 font-mono">{count} mẫu</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 5. Loại mẫu ˅ */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setTypeOpen(!typeOpen);
+                setCatOpen(false);
+                setPriceOpen(false);
+                setSortOpen(false);
+              }}
+              className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border flex items-center gap-2 transition-all ${
+                selectedType !== 'all'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-[#f4f4f5] hover:bg-[#e4e4e7] border-slate-200/80 text-slate-800'
+              }`}
+            >
+              <span>{selectedType === 'all' ? 'Loại mẫu' : selectedTypeLabel}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${typeOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {typeOpen && (
+              <div className="absolute top-full left-0 mt-2 w-64 bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-2 z-50 animate-in fade-in duration-150">
+                {TEMPLATE_TYPES.map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => {
+                      setSelectedType(t.key);
+                      setTypeOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm text-left transition-colors ${
+                      selectedType === t.key ? 'bg-slate-100 font-bold text-slate-950' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <span>{t.label}</span>
+                    {selectedType === t.key && <Check className="w-3.5 h-3.5 text-lime-600" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Clear filters if any active */}
+          {(isNewFilter || isSaleFilter || is3DFilter || selectedCategory !== 'All' || selectedPricePreset !== 0 || priceMinInput || priceMaxInput || selectedType !== 'all') && (
+            <button
+              onClick={() => {
+                setIsNewFilter(false);
+                setIsSaleFilter(false);
+                setIs3DFilter(false);
+                setSelectedCategory('All');
+                setSelectedPricePreset(0);
+                setPriceMinInput('');
+                setPriceMaxInput('');
+                setSelectedType('all');
+              }}
+              className="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1.5 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Đặt lại</span>
+            </button>
+          )}
         </div>
 
-        {/* Grid of Templates with "Xem mẫu" and "Chọn mẫu này" */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredTemplates.map((item) => {
-            const isInteractive = [
-              'maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit',
-              'spin-product', 'try-the-look', 'novu-london'
-            ].includes(item.demoType);
-            const displayDomain = item.domainPreview || `${item.slug}.mrweb.vn`;
+        {/* ========================================================
+            3. SUB-ROW: COUNT & SẮP XẾP (MATCHING IMAGE 4)
+            ======================================================== */}
+        <div className="flex items-center justify-between pt-2 border-b border-slate-200 pb-4 text-xs sm:text-sm text-slate-500 relative z-20">
+          <div>
+            Hiển thị <strong className="text-slate-900 font-bold">{filteredTemplates.length}</strong> / {templates.length} giao diện
+          </div>
+
+          {/* Dropdown: Sắp xếp */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setSortOpen(!sortOpen);
+                setCatOpen(false);
+                setPriceOpen(false);
+                setTypeOpen(false);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-colors shadow-sm"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span>Sắp xếp</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${sortOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {sortOpen && (
+              <div className="absolute top-full right-0 mt-1.5 w-48 bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-1.5 z-50 animate-in fade-in duration-150">
+                {[
+                  { key: 'featured', label: 'Mặc định / Nổi bật' },
+                  { key: 'price-asc', label: 'Giá: Thấp đến Cao' },
+                  { key: 'price-desc', label: 'Giá: Cao đến Thấp' },
+                  { key: 'newest', label: 'Mới nhất' },
+                  { key: 'rating', label: 'Đánh giá cao nhất' },
+                ].map((s) => (
+                  <button
+                    key={s.key}
+                    onClick={() => {
+                      setSortBy(s.key as any);
+                      setSortOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-left transition-colors ${
+                      sortBy === s.key ? 'bg-slate-100 font-bold text-slate-950' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <span>{s.label}</span>
+                    {sortBy === s.key && <Check className="w-3.5 h-3.5 text-lime-600" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ========================================================
+            4. PRODUCTS GRID (MATCHING IMAGE 4 PIXEL-PERFECT)
+            ======================================================== */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {filteredTemplates.map((template) => {
+            const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(template.demoType);
 
             return (
               <div
-                key={item.id}
-                className="glass-card rounded-3xl overflow-hidden border border-white/10 flex flex-col group transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--peri-2)]/60 hover:shadow-[0_16px_40px_rgba(111,120,255,0.22)] bg-[#0d0830]/85"
+                key={template.id}
+                className="group rounded-2xl bg-white border border-slate-200/90 hover:border-lime-500/60 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
-                {/* Browser Window Mockup (mrweb.vn iScreen style) */}
-                <div className="relative overflow-hidden bg-black/50 border-b border-white/10">
-                  {/* Browser Bar (sBar) with macOS Dots and Domain Name */}
-                  <div className="h-6 px-3 bg-[#130b42] border-b border-white/10 flex items-center justify-between select-none">
+                {/* TOP: BROWSER WINDOW MOCKUP (IMAGE 4) */}
+                <div>
+                  {/* macOS Browser bar */}
+                  <div className="bg-[#1c1c1f] px-3.5 py-2 flex items-center justify-between border-b border-slate-800">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
                     </div>
-                    <div className="px-2 py-0.5 rounded bg-black/40 border border-white/10 flex items-center gap-1 text-[9px] font-mono text-[var(--ink-2)] truncate max-w-[150px]">
-                      <Lock className="w-2.5 h-2.5 text-[var(--accent-mint)] shrink-0" />
-                      <span className="truncate">{displayDomain}</span>
+                    {/* Domain pill with SSL lock */}
+                    <div className="flex items-center gap-1 px-3 py-0.5 rounded-full bg-black/60 text-[10px] font-mono text-slate-300 max-w-[210px] truncate">
+                      <Lock className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
+                      <span className="truncate">{template.domainPreview || `${template.slug}.pvq.web`}</span>
                     </div>
-                    <span className="text-[9px] font-mono text-[var(--ink-3)] uppercase">
-                      {isInteractive ? '3D' : 'WEB'}
-                    </span>
+                    <div className="w-6" />
                   </div>
 
-                  {/* Scaled Live Web Screen Preview */}
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <MiniLiveWebScreen
-                      demoUrl={item.demoUrl}
-                      fallbackImage={item.previewImage}
-                      title={item.name}
-                      is360Video={item.demoType === 'spin-product' && !item.demoUrl}
-                    />
+                  {/* SCREEN PREVIEW */}
+                  <div
+                    onClick={() => openLiveDemo(template)}
+                    className="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer"
+                  >
+                    {is3D ? (
+                      /* Live Interactive Screen */
+                      <div className="w-full h-full relative pointer-events-none">
+                        <MiniLiveWebScreen
+                          demoUrl={template.demoUrl}
+                          fallbackImage={template.previewImage}
+                          title={template.name}
+                        />
+                        <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-lime-400 border border-lime-500/30">
+                          ✦ 3D Live Interactive
+                        </div>
+                      </div>
+                    ) : (
+                      /* High Quality Image Preview with smooth scroll on hover */
+                      <div className="w-full h-full relative overflow-hidden">
+                        <img
+                          src={template.previewImage}
+                          alt={template.name}
+                          className="w-full h-full object-cover object-top transition-transform duration-700 ease-in-out group-hover:scale-105"
+                        />
+                      </div>
+                    )}
 
-                    <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
-                      {item.sku && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-black/80 text-white backdrop-blur-md border border-white/15">
-                          {item.sku}
-                        </span>
-                      )}
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0d0830]/85 text-[var(--ink)] backdrop-blur-md border border-white/10">
-                        {item.category}
+                    {/* Sale / Bán chạy badge */}
+                    {template.discountPercent && (
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded text-[11px] font-bold bg-red-600 text-white shadow-md">
+                        Bán chạy -{template.discountPercent}%
                       </span>
-                      {item.badgeText && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--peri)]/90 text-white backdrop-blur-md shadow-sm font-semibold">
-                          {item.badgeText}
-                        </span>
-                      )}
-                      {item.demoUrl && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-white backdrop-blur-md shadow-sm flex items-center gap-1 font-semibold">
-                          <Sparkles className="w-2.5 h-2.5 text-white" />
-                          <span>3D Live</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Hover overlay with 2 action buttons */}
-                    <div className="absolute inset-0 bg-[#0d0830]/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3 backdrop-blur-sm z-20">
-                      <button
-                        onClick={() => openLiveDemo(item)}
-                        className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold border border-white/30 transition-all flex items-center gap-1 shadow-lg"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Xem mẫu</span>
-                      </button>
-                      <button
-                        onClick={() => openCheckout(item, 'purchase')}
-                        className="px-3.5 py-1.5 rounded-lg bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white text-xs font-semibold shadow-lg shadow-[var(--peri)]/40 transition-all flex items-center gap-1"
-                      >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Chọn mẫu</span>
-                      </button>
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Card Content */}
-                <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)] mb-1">
-                      <span>{item.sku || `#${item.id.slice(-3)}`}</span>
-                      <div className="flex items-center gap-1 text-amber-300">
-                        <Star className="w-3 h-3 fill-amber-300" />
-                        <span>{item.rating}</span>
-                      </div>
-                    </div>
-                    <h3 className="text-sm font-semibold text-white group-hover:text-[var(--peri-2)] transition-colors truncate">
-                      {item.name}
-                    </h3>
-                    <p className="text-[11px] text-[var(--ink-2)] line-clamp-1 mt-0.5">
-                      {item.tagline}
-                    </p>
-                  </div>
+                {/* BOTTOM: CARD BODY & ACTIONS (MATCHING IMAGE 4) */}
+                <div className="p-4 sm:p-5 space-y-4 bg-white">
+                  {/* Title */}
+                  <h3
+                    onClick={() => openLiveDemo(template)}
+                    className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-lime-700 transition-colors cursor-pointer truncate"
+                  >
+                    {template.name}
+                  </h3>
 
-                  {/* Pricing & 2 Buttons */}
-                  <div className="pt-2.5 border-t border-white/10 flex items-center justify-between">
+                  {/* Price & Action Buttons */}
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    {/* Price column */}
                     <div>
-                      <span className="text-[10px] text-[var(--ink-3)] block font-mono">Giá trọn gói</span>
-                      <span className="text-sm font-mono font-bold text-[var(--accent-mint)]">
-                        {formatPrice(item.priceVND, item.purchasePrice)}
-                      </span>
+                      {template.originalPriceVND && template.originalPriceVND > template.priceVND ? (
+                        <div className="flex flex-col">
+                          <span className="text-xs text-slate-400 line-through">
+                            {formatPrice(template.originalPriceVND)}
+                          </span>
+                          <span className="text-base sm:text-lg font-extrabold text-red-600 tracking-tight">
+                            {formatPrice(template.priceVND)}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col">
+                          <span className="text-[11px] text-slate-500 font-medium">Giá từ</span>
+                          <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                            {formatPrice(template.priceVND)}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    {/* Action buttons matching Image 4 */}
+                    <div className="flex items-center gap-2">
+                      {/* Square Eye Button (Xem thử) */}
                       <button
-                        onClick={() => openLiveDemo(item)}
-                        className="p-1.5 rounded-lg text-[11px] text-[var(--ink-2)] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-                        title="Xem thử"
+                        onClick={() => openLiveDemo(template)}
+                        title="Xem thử giao diện tương tác"
+                        className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-slate-950 transition-all active:scale-95 shadow-sm"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-4 h-4" />
                       </button>
+
+                      {/* Lime Green Button (Dùng mẫu này) */}
                       <button
-                        onClick={() => openCheckout(item, 'purchase')}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white shadow-sm"
+                        onClick={() => openConsultation(template)}
+                        className="px-4 py-2.5 rounded-lg bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
                       >
-                        Chọn mẫu
+                        <span>Dùng mẫu này</span>
                       </button>
                     </div>
                   </div>
@@ -411,278 +603,220 @@ export default function HomePage() {
             );
           })}
         </div>
-      </section>
 
-      {/* SECTION 4: 4 GÓI THIẾT KẾ TRỌN GÓI (TỪ BẢNG GIÁ THWEBSHOP) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="chip-base text-[var(--accent-mint)]">BẢNG GIÁ THIẾT KẾ TRỌN GÓI</span>
-          <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white">
-            Gói dịch vụ minh bạch, không phát sinh chi phí
-          </h2>
-          <p className="text-sm text-[var(--ink-2)]">
-            Tất cả các gói thiết kế đều được <strong>tặng kèm Tên miền quốc tế .com + Hosting SSD NVMe 1 năm</strong> và bảo hành trọn đời.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {THWEBSHOP_PACKAGES.map((pkg) => (
-            <div
-              key={pkg.id}
-              className={`p-6 rounded-3xl flex flex-col justify-between space-y-6 transition-all ${
-                pkg.popular
-                  ? 'glass-surface border-2 border-[var(--peri)] shadow-2xl relative'
-                  : 'glass-card border border-[var(--line)]'
-              }`}
-            >
-              {pkg.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[var(--peri)] text-white shadow-md font-semibold">
-                  {pkg.badge}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-white">{pkg.name}</h3>
-                  <p className="text-xs text-[var(--ink-2)] mt-1 min-h-[32px]">
-                    {pkg.tagline}
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="text-2xl font-mono font-bold text-white">
-                    {formatPrice(pkg.priceVND, pkg.priceUSD)}
-                  </div>
-                  <div className="text-[11px] font-mono text-[var(--accent-mint)] mt-0.5">
-                    Thời gian hoàn thành: {pkg.deliveryTime}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <span className="text-[11px] font-mono uppercase text-[var(--ink-3)] block">
-                    Tính năng nổi bật:
-                  </span>
-                  <ul className="space-y-1.5 text-xs text-[var(--ink-2)]">
-                    {pkg.features.slice(0, 4).map((f, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-[var(--accent-mint)] shrink-0 mt-0.5" />
-                        <span className="text-[11px] leading-snug">{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="p-3 rounded-xl bg-purple-950/20 border border-[var(--line)] space-y-1">
-                  <span className="text-[10px] font-mono text-[var(--accent-mint)] font-semibold flex items-center gap-1">
-                    <Gift className="w-3 h-3" /> Quà tặng đi kèm:
-                  </span>
-                  <p className="text-[10px] text-[var(--ink-3)]">
-                    Tặng tên miền .com + Hosting SSD + SSL miễn phí
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-[var(--line)]">
-                <button
-                  onClick={openConsultation}
-                  className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    pkg.popular
-                      ? 'bg-[var(--peri)] hover:bg-[var(--peri-2)] text-white shadow-lg'
-                      : 'bg-white/10 hover:bg-white/20 text-white'
-                  }`}
-                >
-                  Đăng Ký Gói Này
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 5: NHỮNG GÌ THWEBSHOP ĐÃ LÀM (DỰ ÁN THỰC TẾ) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[var(--line)] pb-6">
-          <div>
-            <span className="chip-base text-[var(--peri-2)]">DỰ ÁN CỦA TỤI MÌNH</span>
-            <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-white mt-1">
-              Những gì THWEBSHOP đã làm
+        {/* ========================================================
+            5. VÌ SAO CHỌN PVQ.WEB (BENEFITS FROM MRWEB)
+            ======================================================== */}
+        <section className="pt-16 sm:pt-24 border-t border-slate-200">
+          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-lime-100 text-lime-800 border border-lime-300 uppercase tracking-wider">
+              Cam kết chất lượng
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Vì sao khách hàng chọn pvq.web?
             </h2>
-            <p className="text-sm text-[var(--ink-2)] max-w-xl mt-1">
-              Thiết kế, build và launch những sản phẩm số sẵn sàng vận hành thực tế cho khách hàng.
+            <p className="text-sm text-slate-600">
+              Giải pháp toàn diện giúp doanh nghiệp sở hữu website đẳng cấp, tốc độ vượt trội và chuyển đổi đơn hàng cao nhất.
             </p>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {THWEBSHOP_PROJECTS.map((proj) => (
-            <div
-              key={proj.id}
-              className="glass-surface rounded-3xl overflow-hidden border border-[var(--line-strong)] flex flex-col group"
-            >
-              <div className="aspect-[16/10] overflow-hidden bg-black/50 relative">
-                <img
-                  src={proj.image}
-                  alt={proj.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-mono bg-black/70 text-white backdrop-blur-md">
-                  {proj.category}
-                </div>
-              </div>
-
-              <div className="p-6 flex flex-col justify-between flex-1 space-y-4">
-                <div>
-                  <h3 className="text-base font-semibold text-white group-hover:text-[var(--peri-2)] transition-colors">
-                    {proj.title}
-                  </h3>
-                  <p className="text-xs text-[var(--ink-2)] mt-2 leading-relaxed">
-                    {proj.description}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[11px] text-[var(--accent-mint)] font-mono">
-                  <strong>Kết quả:</strong> {proj.results}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--line)]">
-                  {proj.tags.map((t, i) => (
-                    <span key={i} className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/5 text-[var(--ink-3)]">
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 6: QUY TRÌNH 5 BƯỚC TRIỂN KHAI (TỪ THWEBSHOP) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <span className="chip-base text-[var(--peri-2)]">QUY TRÌNH LÀM VIỆC</span>
-          <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-white">
-            Quy trình 5 bước triển khai
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--ink-2)]">
-            Rõ ràng giúp bạn dễ theo dõi tiến độ, kiểm soát chất lượng và chủ động trong từng giai đoạn.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          {[
-            { step: '01', title: 'Tư vấn & Phân tích', desc: 'Tiếp nhận nhu cầu, mục tiêu kinh doanh, đối tượng khách hàng và các yêu cầu cụ thể.' },
-            { step: '02', title: 'Lên Kế Hoạch', desc: 'Xác định cấu trúc website, chức năng cần có, công nghệ sử dụng và mốc thời gian bàn giao.' },
-            { step: '03', title: 'Thiết Kế UI/UX', desc: 'Thiết kế giao diện hiện đại, tối ưu trải nghiệm người dùng, chuẩn nhận diện thương hiệu.' },
-            { step: '04', title: 'Lập Trình & Kiểm Thử', desc: 'Viết mã nguồn chuẩn SEO, kiểm thử đa thiết bị desktop và mobile, đảm bảo vận hành trơn tru.' },
-            { step: '05', title: 'Bàn Giao & Hỗ Trợ', desc: 'Bàn giao tài khoản quản trị, hướng dẫn sử dụng 1-1 và hỗ trợ kỹ thuật bảo hành trọn đời.' },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-3xl glass-card border border-[var(--line)] flex flex-col justify-between space-y-4"
-            >
-              <span className="text-3xl font-mono font-light text-[var(--peri-2)]">{item.step}</span>
-              <div className="space-y-1.5">
-                <h4 className="text-sm font-semibold text-white">{item.title}</h4>
-                <p className="text-xs text-[var(--ink-2)] leading-relaxed">{item.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 7: STUDIO DASHBOARD & TERMINAL (CALM HIGH-TECH) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4">
-            <span className="chip-base text-[var(--accent-mint)]">HỆ THỐNG VẬN HÀNH THỜI GIAN THỰC</span>
-            <h2 className="text-3xl sm:text-4xl font-light text-white">
-              Quản lý website, đơn hàng và khách hàng tập trung
-            </h2>
-            <p className="text-sm text-[var(--ink-2)] leading-relaxed">
-              Theo dõi tình trạng máy chủ, lưu lượng truy cập, tỷ lệ chuyển đổi và doanh số của từng website trên một bảng điều khiển duy nhất.
-            </p>
-          </div>
-          <div className="lg:col-span-6">
-            <TypingTerminal />
-          </div>
-        </div>
-        <StudioDashboardPreview />
-      </section>
-
-      {/* SECTION 8: FAQ GIẢI ĐÁP THẮC MẮC (TỪ THWEBSHOP) */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-        <div className="text-center space-y-2">
-          <span className="chip-base text-[var(--peri-2)]">CÂU HỎI THƯỜNG GẶP</span>
-          <h2 className="text-3xl font-light text-white">
-            Giải đáp thắc mắc của bạn
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl glass-card border border-[var(--line)] overflow-hidden"
-            >
-              <button
-                onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                className="w-full p-4 sm:p-5 text-left text-sm font-medium text-white flex items-center justify-between gap-4"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              {
+                icon: Clock,
+                title: 'Bàn giao nhanh trong 24 giờ',
+                desc: 'Website dựng trên nền tảng tối ưu hóa, hoàn thiện nội dung và bàn giao sẵn sàng kinh doanh chỉ trong 1 ngày làm việc.'
+              },
+              {
+                icon: Zap,
+                title: 'Chuẩn SEO Google & Tốc độ cao',
+                desc: 'Điểm Google PageSpeed 95+, cấu trúc Schema Rich Snippets, tối ưu chuẩn SEO onpage giúp từ khóa nhanh lên top.'
+              },
+              {
+                icon: Gift,
+                title: 'Tặng Tên Miền .COM & Hosting SSD',
+                desc: 'Trọn gói không phát sinh: miễn phí tên miền quốc tế .com 1 năm và máy chủ SSD NVMe tốc độ cao không giới hạn băng thông.'
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Bảo hành & Hỗ trợ kỹ thuật trọn đời',
+                desc: 'Đội ngũ kỹ thuật túc trực 24/7 qua Zalo và Hotline, sao lưu dữ liệu tự động hàng tuần và vá lỗi bảo mật trọn đời.'
+              },
+              {
+                icon: Smartphone,
+                title: '100% Tương thích Mobile & Tablet',
+                desc: 'Thiết kế chuẩn Mobile-First mang lại trải nghiệm vuốt chạm mượt mà trên iPhone, iPad, Android và Desktop.'
+              },
+              {
+                icon: ShoppingBag,
+                title: 'Tích hợp VietQR & Quản lý dễ dàng',
+                desc: 'Khách hàng quét mã chuyển khoản nhận diện tiền vào tự động. Trang quản trị tiếng Việt đơn giản, ai cũng dùng được.'
+              },
+            ].map((b, i) => (
+              <div
+                key={i}
+                className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-lime-500/50 hover:bg-white hover:shadow-lg transition-all space-y-3"
               >
-                <span>{faq.q}</span>
-                <ChevronDown className={`w-4 h-4 text-[var(--ink-3)] transition-transform shrink-0 ${
-                  openFaqIndex === idx ? 'rotate-180 text-[var(--peri-2)]' : ''
-                }`} />
-              </button>
-              {openFaqIndex === idx && (
-                <div className="px-4 sm:px-5 pb-5 text-xs text-[var(--ink-2)] leading-relaxed border-t border-white/5 pt-3">
-                  {faq.a}
+                <div className="w-12 h-12 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center font-bold">
+                  <b.icon className="w-6 h-6" />
                 </div>
-              )}
+                <h3 className="text-base font-bold text-slate-900">{b.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{b.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ========================================================
+            6. QUY TRÌNH 4 BƯỚC (MRWEB PROCESS)
+            ======================================================== */}
+        <section className="pt-16 sm:pt-20">
+          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 uppercase tracking-wider">
+              Quy trình triển khai
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Từ giao diện có sẵn đến website của bạn
+            </h2>
+            <p className="text-sm text-slate-600">
+              Chỉ 4 bước đơn giản để biến mẫu giao diện thành website mang đậm dấu ấn thương hiệu riêng.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                step: '01',
+                title: 'Chọn mẫu giao diện',
+                desc: 'Khám phá kho 95+ mẫu website, bấm xem thử trực tiếp trên điện thoại & máy tính để chọn mẫu ưng ý nhất.'
+              },
+              {
+                step: '02',
+                title: 'Tùy biến nhận diện',
+                desc: 'Gửi logo, hình ảnh, bài viết và bảng giá. Đội ngũ pvq.web thay thế toàn bộ theo phong cách của bạn.'
+              },
+              {
+                step: '03',
+                title: 'Tích hợp tên miền',
+                desc: 'Cài đặt tên miền chính thức, cấu hình chứng chỉ bảo mật SSL, tích hợp cổng thanh toán VietQR và Zalo chat.'
+              },
+              {
+                step: '04',
+                title: 'Bàn giao & Vận hành',
+                desc: 'Bàn giao toàn bộ quyền quản trị website, hướng dẫn sử dụng 1-1 và kích hoạt chế độ bảo hành kỹ thuật trọn đời.'
+              },
+            ].map((p, i) => (
+              <div
+                key={i}
+                className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm relative overflow-hidden space-y-3"
+              >
+                <span className="text-3xl font-black text-slate-200 font-mono block">
+                  {p.step}
+                </span>
+                <h3 className="text-base font-bold text-slate-900">{p.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ========================================================
+            7. FAQ (CÂU HỎI THƯỜNG GẶP)
+            ======================================================== */}
+        <section className="pt-16 sm:pt-20 border-t border-slate-200">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
+            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              Câu hỏi thường gặp
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Mọi thắc mắc của bạn về chi phí, quy trình bàn giao và bảo hành website tại pvq.web.
+            </p>
+          </div>
+
+          <div className="max-w-3xl mx-auto space-y-3">
+            {[
+              {
+                q: 'Chi phí mua mẫu website tại pvq.web là bao nhiêu?',
+                a: 'Giá chọn mẫu có sẵn chỉ từ 750.000 đ – 1.950.000 đ trọn gói. Đã bao gồm tên miền quốc tế .com 1 năm và máy chủ lưu trữ Hosting SSD NVMe tốc độ cao.'
+              },
+              {
+                q: 'Tôi có thể yêu cầu đổi màu sắc, logo và font chữ được không?',
+                a: 'Hoàn toàn miễn phí! Sau khi chọn mẫu, chuyên viên pvq.web sẽ hỗ trợ bạn thay đổi logo thương hiệu, bảng màu chủ đạo, số điện thoại hotline và địa chỉ showroom.'
+              },
+              {
+                q: 'Website có tương thích tốt trên điện thoại không?',
+                a: '100% mẫu giao diện tại pvq.web được tối ưu hóa theo tiêu chuẩn Responsive Mobile-First, tự động hiển thị hoàn hảo trên mọi kích thước màn hình điện thoại và máy tính bảng.'
+              },
+              {
+                q: 'Sau khi nhận bàn giao, tôi có tự thêm sản phẩm được không?',
+                a: 'Có, pvq.web trang bị hệ thống quản trị nội dung hoàn toàn bằng tiếng Việt rất trực quan, kèm video hướng dẫn từng thao tác chi tiết để bạn dễ dàng quản lý.'
+              },
+            ].map((faq, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden"
+              >
+                <button
+                  onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+                  className="w-full p-4 text-left font-bold text-sm text-slate-900 flex items-center justify-between gap-4 hover:bg-slate-100 transition-colors"
+                >
+                  <span>{faq.q}</span>
+                  <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${openFaqIndex === idx ? 'rotate-180' : ''}`} />
+                </button>
+                {openFaqIndex === idx && (
+                  <div className="p-4 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 bg-white">
+                    {faq.a}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ========================================================
+            8. CTA BANNER HOTLINE (MATCHING PVQ.WEB)
+            ======================================================== */}
+        <section className="pt-12">
+          <div className="rounded-3xl bg-slate-950 text-white p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
+            <div className="space-y-3 text-center md:text-left">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-lime-400 text-slate-950">
+                Tư Vấn Thiết Kế Riêng
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-white">
+                Bạn cần một website độc quyền mang bản sắc thương hiệu?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
+                Liên hệ ngay hotline để trao đổi trực tiếp với kỹ sư phần mềm pvq.web và nhận báo giá ưu đãi nhất.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* SECTION 9: FINAL CTA BANNER */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="relative rounded-3xl glass-surface border border-[rgba(220,200,255,0.35)] p-8 sm:p-14 text-center space-y-6 overflow-hidden shadow-2xl bg-gradient-to-b from-[rgba(80,58,180,0.34)] to-[rgba(40,26,110,0.3)]">
-          <span className="chip-base text-[var(--accent-mint)]">
-            SẴN SÀNG XÂY DỰNG WEBSITE CHO THƯƠNG HIỆU CỦA BẠN?
-          </span>
-
-          <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-tight">
-            Khởi tạo website chuyên nghiệp <br />
-            <span className="serif-italic text-[var(--peri-2)]">ngay hôm nay.</span>
-          </h2>
-
-          <p className="text-xs sm:text-sm text-[var(--ink-2)] max-w-md mx-auto leading-relaxed">
-            Chọn một mẫu giao diện ưng ý hoặc để lại thông tin để nhận tư vấn và báo giá thiết kế riêng trong vòng 15 phút.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/explore"
-              className="btn-primary"
-            >
-              <span>Khám Phá Mẫu Giao Diện</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <button
-              onClick={openConsultation}
-              className="btn-ghost"
-            >
-              <Phone className="w-4 h-4 text-[var(--accent-mint)]" />
-              <span>Yêu Cầu Tư Vấn Nhanh</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+              <a
+                href="tel:0981427229"
+                className="px-6 py-3.5 rounded-xl bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg transition-transform active:scale-95"
+              >
+                <Phone className="w-4 h-4 fill-current" />
+                <span>Gọi 0981.427.229</span>
+              </a>
+              <button
+                onClick={() => openConsultation()}
+                className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-colors"
+              >
+                Nhận Tư Vấn Miễn Phí
+              </button>
+            </div>
           </div>
+        </section>
 
-          <div className="pt-2 text-xs font-mono text-[var(--ink-3)]">
-            Tặng tên miền .com · Hosting SSD 1 năm · Bảo hành trọn đời 24/7
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen pt-32 text-center text-slate-900">Đang tải kho mẫu website pvq.web...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

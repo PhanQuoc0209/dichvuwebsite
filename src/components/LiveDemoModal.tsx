@@ -114,7 +114,7 @@ export default function LiveDemoModal() {
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 text-[11px] font-mono text-slate-300 border border-white/10">
               <Lock className="w-2.5 h-2.5 text-emerald-400" />
-              <span>{tpl.domainPreview || `${tpl.slug}.mrweb.vn`}</span>
+              <span>{tpl.domainPreview || `${tpl.slug}.pvq.web`}</span>
             </div>
             <div className="w-10" />
           </div>
