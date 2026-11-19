@@ -945,60 +945,6 @@ function HomeContent() {
           </div>
         </section>
 
-        {/* ========================================================
-            8. SECTION: CTA BANNER (EXACT MATCH TO ẢNH 9 - MRWEB)
-            ======================================================== */}
-        <section className="pt-14 sm:pt-20 pb-8">
-          <ScrollReveal direction="up" distance={35}>
-            <div className="rounded-3xl bg-[#0c0822]/90 border border-white/10 p-8 sm:p-14 lg:p-16 relative overflow-hidden backdrop-blur-xl shadow-2xl">
-              {/* Subtle ambient green radial glow on right side (matching Ảnh 9) */}
-              <div 
-                className="absolute right-0 top-0 bottom-0 w-2/3 pointer-events-none"
-                style={{
-                  background: 'radial-gradient(ellipse at 85% 50%, rgba(132, 204, 22, 0.15) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 70%)'
-                }}
-              />
-
-              <div className="max-w-3xl space-y-4 relative z-10 text-left">
-                {/* Left indicator: green square + Thiết Kế Riêng */}
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="w-3.5 h-3.5 rounded bg-[#84cc16] inline-block shadow-sm shadow-lime-500/50" />
-                  <span className="text-sm font-bold text-white tracking-wide">Thiết Kế Riêng</span>
-                </div>
-
-                {/* Main Heading with green "Ưng Ý?" */}
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-                  Chưa Tìm Thấy Mẫu <span className="text-[#84cc16]">Ưng Ý?</span>
-                </h2>
-
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
-                  pvq.web thiết kế giao diện độc quyền theo đúng nhận diện thương hiệu và mục tiêu kinh doanh của bạn.
-                </p>
-
-                {/* Buttons row matching Ảnh 9 */}
-                <div className="flex flex-wrap items-center gap-4 pt-4">
-                  <button
-                    onClick={() => openConsultation()}
-                    className="px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl bg-[#2a273c] hover:bg-[#35314d] text-white font-bold text-xs sm:text-sm flex items-center gap-4 transition-all border border-white/10 shadow-xl active:scale-95 group"
-                  >
-                    <span>Cùng Thảo Luận Về Dự Án Của Bạn</span>
-                    <span className="w-6 h-6 rounded-lg bg-[#84cc16] text-slate-950 flex items-center justify-center font-bold text-sm group-hover:translate-x-1 transition-transform">
-                      →
-                    </span>
-                  </button>
-
-                  <a
-                    href="tel:0397475887"
-                    className="px-5 py-3.5 text-slate-400 hover:text-white font-medium text-xs sm:text-sm transition-colors"
-                  >
-                    Gọi 0397475887
-                  </a>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-        </section>
-
       </div>
 
       {/* Mobile Filter Drawer */}
