@@ -5,10 +5,41 @@ import React, { useEffect, useRef, useState } from 'react';
 interface ScrollRevealProps {
   children: React.ReactNode;
   className?: string;
-  delay?: number; // Delay in milliseconds
+  delay?: number;
   direction?: 'up' | 'down' | 'left' | 'right' | 'none';
-  distance?: number; // Translation distance in pixels
-  duration?: number; // Duration in ms
+  distance?: number;
+  duration?: number;
+}
+
+// Global shared IntersectionObserver for ultra-fast performance
+let sharedObserver: IntersectionObserver | null = null;
+const observerCallbacks = new Map<Element, () => void>();
+
+function getSharedObserver(): IntersectionObserver | null {
+  if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+    return null;
+  }
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const cb = observerCallbacks.get(entry.target);
+            if (cb) {
+              cb();
+              observerCallbacks.delete(entry.target);
+            }
+            sharedObserver?.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -30px 0px',
+      }
+    );
+  }
+  return sharedObserver;
 }
 
 export default function ScrollReveal({
@@ -16,8 +47,8 @@ export default function ScrollReveal({
   className = '',
   delay = 0,
   direction = 'up',
-  distance = 32,
-  duration = 700,
+  distance = 28,
+  duration = 600,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -26,29 +57,20 @@ export default function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
-    // Check if IntersectionObserver is available
-    if (typeof IntersectionObserver === 'undefined') {
+    const observer = getSharedObserver();
+    if (!observer) {
       setIsVisible(true);
       return;
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
-      }
-    );
-
+    observerCallbacks.set(el, () => {
+      setIsVisible(true);
+    });
     observer.observe(el);
 
     return () => {
-      observer.disconnect();
+      observerCallbacks.delete(el);
+      observer.unobserve(el);
     };
   }, []);
 
@@ -80,7 +102,7 @@ export default function ScrollReveal({
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         transitionDelay: `${delay}ms`,
-        willChange: 'opacity, transform',
+        willChange: isVisible ? 'auto' : 'opacity, transform',
       }}
     >
       {children}

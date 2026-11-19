@@ -569,10 +569,8 @@ function HomeContent() {
           </div>
         </div>
 
-        {/* ========================================================
-            4. SECTION: GRID OF WEBSITE CARDS (3 COLUMNS CLONED FROM MRWEB)
-            ======================================================== */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        {/* 4. GRID OF WEBSITE CARDS (3 COLUMNS CLONED FROM MRWEB) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {filteredTemplates.slice(0, visibleCount).map((template) => {
             const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(template.demoType);
 
@@ -703,7 +701,7 @@ function HomeContent() {
               </article>
             );
           })}
-        </section>
+        </div>
 
         {/* Load More Button */}
         {visibleCount < filteredTemplates.length && (
@@ -716,6 +714,7 @@ function HomeContent() {
             </button>
           </div>
         )}
+      </section>
 
         {/* ========================================================
             5. SECTION: BENEFITS (VÌ SAO CHỌN MRWEB / PVQ.WEB)

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 const VIDEO_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261104_160514_d8369d6e-d8ba-4532-9751-b32e0c8aaf75.mp4';
@@ -11,15 +11,35 @@ const NIGHT_PLATE_URL =
 
 export default function DuskSceneCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dayPlateRef = useRef<HTMLDivElement | null>(null);
+  const nightPlateRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
+  // Throttled scroll listener updating DOM refs directly (ZERO React re-renders = ZERO scroll lag)
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      setScrollProgress(progress);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+          if (dayPlateRef.current) {
+            dayPlateRef.current.style.opacity = String(Math.max(0, 1 - progress * 1.5));
+          }
+          if (videoRef.current) {
+            videoRef.current.style.opacity = String(Math.max(0.4, 0.9 - progress * 0.8));
+          }
+          if (nightPlateRef.current) {
+            nightPlateRef.current.style.opacity = String(Math.max(0, (progress - 0.4) * 1.6));
+          }
+
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
@@ -42,17 +62,17 @@ export default function DuskSceneCanvas() {
     };
     window.addEventListener('resize', onResize);
 
-    // Mouse tracking for ripple & koi guidance
+    // Mouse tracking for ripple & crystal koi guidance
     const mouse = {
-      x: width * 0.5,
+      x: width * 0.55,
       y: height * 0.4,
-      targetX: width * 0.5,
+      targetX: width * 0.55,
       targetY: height * 0.4,
       active: false,
       lastMoveTime: performance.now(),
     };
 
-    // Ripple collection
+    // Concentric water ripples
     interface Ripple {
       x: number;
       y: number;
@@ -63,21 +83,35 @@ export default function DuskSceneCanvas() {
     }
     const ripples: Ripple[] = [];
 
+    // Ambient diamond crystal sparkles drifting from the fish
+    interface Sparkle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      alpha: number;
+      life: number;
+      maxLife: number;
+      color: string;
+    }
+    const sparkles: Sparkle[] = [];
+
     const onMouseMove = (e: MouseEvent) => {
       mouse.targetX = e.clientX;
       mouse.targetY = e.clientY;
       mouse.active = true;
       mouse.lastMoveTime = performance.now();
 
-      // Emit water ripples on movement
-      if (Math.random() > 0.65 && ripples.length < 24) {
+      // Emit gentle ripples
+      if (Math.random() > 0.7 && ripples.length < 18) {
         ripples.push({
           x: e.clientX,
           y: e.clientY,
           radius: 4,
-          maxRadius: Math.random() * 80 + 40,
-          alpha: 0.45,
-          speed: Math.random() * 1.4 + 1.1,
+          maxRadius: Math.random() * 60 + 35,
+          alpha: 0.4,
+          speed: Math.random() * 1.3 + 1.0,
         });
       }
     };
@@ -87,10 +121,10 @@ export default function DuskSceneCanvas() {
         ripples.push({
           x: e.clientX,
           y: e.clientY,
-          radius: 4 + i * 10,
-          maxRadius: 90 + i * 25,
-          alpha: 0.65 - i * 0.15,
-          speed: 2.0 + i * 0.7,
+          radius: 4 + i * 8,
+          maxRadius: 80 + i * 20,
+          alpha: 0.6 - i * 0.15,
+          speed: 1.8 + i * 0.6,
         });
       }
     };
@@ -99,40 +133,52 @@ export default function DuskSceneCanvas() {
     window.addEventListener('mousedown', onMouseDown);
 
     // Ambient lotus fireflies/sparks
-    const fireflies = Array.from({ length: 28 }, () => ({
+    const fireflies = Array.from({ length: 24 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.3 - 0.15,
-      radius: Math.random() * 2 + 1,
-      color: Math.random() > 0.4 ? 'rgba(210, 204, 255,' : 'rgba(255, 180, 220,',
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.25 - 0.1,
+      radius: Math.random() * 1.8 + 0.8,
+      color: Math.random() > 0.4 ? 'rgba(215, 195, 255,' : 'rgba(255, 180, 230,',
       pulse: Math.random() * Math.PI * 2,
     }));
 
     // ========================================================
-    // MAJESTIC JAPANESE NISHIKIGOI FISH MODEL
-    // Anatomical profile: Smooth polygon body contour, 
-    // flowing pectoral fins, undulating veil caudal tail, Kohaku spots.
+    // LUMINOUS CRYSTAL-GLASS KOI FISH (MATCHING USER IMAGE EXACTLY)
+    // - Prismatic cut-crystal facets (amethyst, magenta pink, cyan, diamond white)
+    // - Multi-feathered pointed crystal pectoral fins
+    // - Crystalline serrated dorsal crest
+    // - Radiant bifurcated crystal butterfly caudal tail fin
     // ========================================================
     const KOI_SEGMENTS = 16;
-    // Anatomical width along the fish spine (snout -> gills -> belly -> tail stem)
+    // Anatomical width profile along the spine
     const BODY_PROFILE = [
-      7, 13, 18, 22, 23.5, 23, 21.5, 19, 16.5, 14, 11.5, 9, 7, 5.5, 4.2, 3.2
+      8, 14, 19, 23.5, 25, 24.5, 23, 20.5, 17.5, 14.5, 12, 9.5, 7.5, 5.5, 4, 2.5
+    ];
+
+    // Seeded random facet colors for permanent jewel glints
+    const FACET_SHADES = [
+      'rgba(244, 114, 182, 0.65)', // electric crystal pink
+      'rgba(192, 132, 252, 0.6)',  // amethyst purple
+      'rgba(224, 231, 255, 0.75)', // crystal diamond white
+      'rgba(147, 197, 253, 0.55)', // sky cyan
+      'rgba(232, 121, 249, 0.65)', // magenta lilac
+      'rgba(168, 85, 247, 0.55)',  // royal violet
     ];
 
     const koi = {
       x: width * 0.55,
-      y: height * 0.35,
+      y: height * 0.38,
       angle: -0.3,
-      speed: 2.2,
-      baseSpeed: 2.0,
-      turnSpeed: 0.05,
+      speed: 2.1,
+      baseSpeed: 1.9,
+      turnSpeed: 0.055,
       targetX: width * 0.55,
-      targetY: height * 0.35,
+      targetY: height * 0.38,
       swimTime: 0,
       segments: Array.from({ length: KOI_SEGMENTS }, (_, i) => ({
         x: width * 0.55 - i * 11,
-        y: height * 0.35,
+        y: height * 0.38,
         width: BODY_PROFILE[i] || 4,
       })),
     };
@@ -145,15 +191,15 @@ export default function DuskSceneCanvas() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth mouse follow
+      // Smooth mouse coordinate interpolation
       mouse.x += (mouse.targetX - mouse.x) * 0.08;
       mouse.y += (mouse.targetY - mouse.y) * 0.08;
 
-      // 1. RIPPLE SIMULATION
+      // 1. RIPPLE RENDERING
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i];
         r.radius += r.speed;
-        r.alpha -= 0.007;
+        r.alpha -= 0.008;
 
         if (r.alpha <= 0 || r.radius >= r.maxRadius) {
           ripples.splice(i, 1);
@@ -163,56 +209,47 @@ export default function DuskSceneCanvas() {
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(r.x, r.y, r.radius * 1.3, r.radius * 0.72, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(180, 205, 255, ${r.alpha * 0.4})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(205, 190, 255, ${r.alpha * 0.35})`;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-
-        // Inner harmonic ring
-        if (r.radius > 16) {
-          ctx.beginPath();
-          ctx.ellipse(r.x, r.y, (r.radius - 12) * 1.3, (r.radius - 12) * 0.72, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(220, 214, 255, ${r.alpha * 0.22})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
         ctx.restore();
       }
 
-      // 2. KOI TARGET & MOTION
+      // 2. KOI TARGETING & HYDRODYNAMICS
       const distToMouse = Math.hypot(mouse.x - koi.x, mouse.y - koi.y);
-      const isMouseActive = mouse.active && performance.now() - mouse.lastMoveTime < 3000;
+      const isMouseActive = mouse.active && performance.now() - mouse.lastMoveTime < 2800;
 
       if (isMouseActive) {
-        if (distToMouse > 160) {
+        if (distToMouse > 150) {
           koi.targetX = mouse.x;
           koi.targetY = mouse.y;
         } else {
-          // Playful orbit around cursor
-          koi.targetX = mouse.x + Math.cos(time * 0.9) * 130;
-          koi.targetY = mouse.y + Math.sin(time * 0.9) * 80;
+          // Playful orbit around the pointer
+          koi.targetX = mouse.x + Math.cos(time * 0.95) * 125;
+          koi.targetY = mouse.y + Math.sin(time * 0.95) * 75;
         }
       } else {
-        // Natural figure-8 lotus patrol in the background
-        koi.targetX = width * 0.5 + Math.cos(time * 0.45) * (width * 0.26);
-        koi.targetY = height * 0.42 + Math.sin(time * 0.9) * (height * 0.18);
+        // Natural figure-8 lotus patrol
+        koi.targetX = width * 0.52 + Math.cos(time * 0.45) * (width * 0.24);
+        koi.targetY = height * 0.4 + Math.sin(time * 0.9) * (height * 0.16);
       }
 
-      // Smooth turning angle calculation
+      // Smooth turning angle
       const targetAngle = Math.atan2(koi.targetY - koi.y, koi.targetX - koi.x);
       let angleDiff = targetAngle - koi.angle;
       while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
       while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
       koi.angle += angleDiff * koi.turnSpeed;
 
-      // Hydrodynamic thrust
-      const speedMod = 1 + Math.sin(koi.swimTime) * 0.3;
-      const catchup = Math.min(2.0, Math.max(1, distToMouse / 220));
+      // Natural speed acceleration
+      const speedMod = 1 + Math.sin(koi.swimTime) * 0.28;
+      const catchup = Math.min(2.1, Math.max(1, distToMouse / 200));
       koi.speed = koi.baseSpeed * speedMod * catchup;
 
       koi.x += Math.cos(koi.angle) * koi.speed;
       koi.y += Math.sin(koi.angle) * koi.speed;
 
-      // Update multi-segment spine with swimming wave
+      // Update multi-segment spine wave
       koi.segments[0].x = koi.x;
       koi.segments[0].y = koi.y;
 
@@ -220,7 +257,7 @@ export default function DuskSceneCanvas() {
         const prev = koi.segments[i - 1];
         const curr = koi.segments[i];
         const segDist = 11;
-        const wave = Math.sin(koi.swimTime - i * 0.42) * (i * 0.85);
+        const wave = Math.sin(koi.swimTime - i * 0.42) * (i * 0.88);
 
         const dx = curr.x - prev.x;
         const dy = curr.y - prev.y;
@@ -231,25 +268,55 @@ export default function DuskSceneCanvas() {
         curr.y = prev.y + Math.sin(segAngle + wave * 0.05) * segDist;
       }
 
-      // Tail ripple emission
-      if (Math.random() > 0.88 && ripples.length < 24) {
+      // Spawn crystal sparkle from the tail
+      if (Math.random() > 0.65 && sparkles.length < 24) {
         const tailSeg = koi.segments[KOI_SEGMENTS - 1];
-        ripples.push({
-          x: tailSeg.x,
-          y: tailSeg.y,
-          radius: 3,
-          maxRadius: 40,
-          alpha: 0.3,
-          speed: 1.0,
+        sparkles.push({
+          x: tailSeg.x + (Math.random() - 0.5) * 14,
+          y: tailSeg.y + (Math.random() - 0.5) * 14,
+          vx: -Math.cos(koi.angle) * 0.8 + (Math.random() - 0.5) * 0.4,
+          vy: -Math.sin(koi.angle) * 0.8 + (Math.random() - 0.5) * 0.4,
+          size: Math.random() * 3 + 2,
+          alpha: 0.9,
+          life: 0,
+          maxLife: 45,
+          color: Math.random() > 0.5 ? '#f472b6' : '#c084fc',
         });
       }
 
+      // 3. RENDER AMBIENT SPARKLES
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life++;
+        s.alpha = Math.max(0, 1 - s.life / s.maxLife);
+
+        if (s.life >= s.maxLife) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.alpha * 0.75;
+        // 4-pointed diamond star
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - s.size);
+        ctx.lineTo(s.x + s.size * 0.35, s.y);
+        ctx.lineTo(s.x, s.y + s.size);
+        ctx.lineTo(s.x - s.size * 0.35, s.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
       // ========================================================
-      // 3. RENDER REALISTIC JAPANESE KOI (SMOOTH SILHOUETTE & FINS)
+      // 4. RENDER PRISMATIC CRYSTAL-GLASS KOI
       // ========================================================
       ctx.save();
 
-      // Compute left and right flank contour points along the spine
+      // Compute flank contour points
       const leftPoints: Array<{ x: number; y: number }> = [];
       const rightPoints: Array<{ x: number; y: number }> = [];
 
@@ -280,117 +347,90 @@ export default function DuskSceneCanvas() {
         });
       }
 
-      // Soft water depth shadow
-      ctx.shadowColor = 'rgba(15, 8, 45, 0.4)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetX = 12;
-      ctx.shadowOffsetY = 16;
+      // Crystal underwater glow
+      ctx.shadowColor = 'rgba(216, 120, 255, 0.55)';
+      ctx.shadowBlur = 26;
 
-      // --- A. PECTORAL FINS (Vây ngực đập nhịp nhàng) ---
+      // --- A. MULTI-LAYERED CRYSTAL FEATHERED PECTORAL FINS ---
       const pecAngle = koi.angle;
-      const pecWave = Math.sin(koi.swimTime * 1.4) * 0.32;
-      const pecLen = 34;
-
-      // Left Pectoral Fin
+      const pecWave = Math.sin(koi.swimTime * 1.4) * 0.35;
       const leftPecBase = leftPoints[2];
-      const leftPecDir = pecAngle + Math.PI * 0.5 + pecWave;
-      ctx.beginPath();
-      ctx.moveTo(leftPecBase.x, leftPecBase.y);
-      ctx.quadraticCurveTo(
-        leftPecBase.x + Math.cos(leftPecDir - 0.3) * pecLen * 0.7,
-        leftPecBase.y + Math.sin(leftPecDir - 0.3) * pecLen * 0.7,
-        leftPecBase.x + Math.cos(leftPecDir) * pecLen,
-        leftPecBase.y + Math.sin(leftPecDir) * pecLen
-      );
-      ctx.quadraticCurveTo(
-        leftPecBase.x + Math.cos(leftPecDir + 0.4) * pecLen * 0.8,
-        leftPecBase.y + Math.sin(leftPecDir + 0.4) * pecLen * 0.8,
-        leftPecBase.x - Math.cos(pecAngle) * 6,
-        leftPecBase.y - Math.sin(pecAngle) * 6
-      );
-      ctx.closePath();
-      const leftFinGrad = ctx.createLinearGradient(
-        leftPecBase.x,
-        leftPecBase.y,
-        leftPecBase.x + Math.cos(leftPecDir) * pecLen,
-        leftPecBase.y + Math.sin(leftPecDir) * pecLen
-      );
-      leftFinGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-      leftFinGrad.addColorStop(0.5, 'rgba(230, 220, 255, 0.45)');
-      leftFinGrad.addColorStop(1, 'rgba(180, 160, 255, 0.15)');
-      ctx.fillStyle = leftFinGrad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Right Pectoral Fin
       const rightPecBase = rightPoints[2];
-      const rightPecDir = pecAngle - Math.PI * 0.5 - pecWave;
-      ctx.beginPath();
-      ctx.moveTo(rightPecBase.x, rightPecBase.y);
-      ctx.quadraticCurveTo(
-        rightPecBase.x + Math.cos(rightPecDir + 0.3) * pecLen * 0.7,
-        rightPecBase.y + Math.sin(rightPecDir + 0.3) * pecLen * 0.7,
-        rightPecBase.x + Math.cos(rightPecDir) * pecLen,
-        rightPecBase.y + Math.sin(rightPecDir) * pecLen
-      );
-      ctx.quadraticCurveTo(
-        rightPecBase.x + Math.cos(rightPecDir - 0.4) * pecLen * 0.8,
-        rightPecBase.y + Math.sin(rightPecDir - 0.4) * pecLen * 0.8,
-        rightPecBase.x - Math.cos(pecAngle) * 6,
-        rightPecBase.y - Math.sin(pecAngle) * 6
-      );
-      ctx.closePath();
-      const rightFinGrad = ctx.createLinearGradient(
-        rightPecBase.x,
-        rightPecBase.y,
-        rightPecBase.x + Math.cos(rightPecDir) * pecLen,
-        rightPecBase.y + Math.sin(rightPecDir) * pecLen
-      );
-      rightFinGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-      rightFinGrad.addColorStop(0.5, 'rgba(230, 220, 255, 0.45)');
-      rightFinGrad.addColorStop(1, 'rgba(180, 160, 255, 0.15)');
-      ctx.fillStyle = rightFinGrad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
 
-      // --- B. PELVIC / VENTRAL FINS (Vây bụng tại segment 8) ---
-      const pelvLen = 18;
+      // Draw 3-layered crystal plumes for Left & Right fins
+      const drawCrystalFinPlumes = (baseX: number, baseY: number, dir: number) => {
+        const plumes = [
+          { len: 40, spread: 0.0, color: 'rgba(244, 114, 182, 0.75)' },
+          { len: 34, spread: 0.28, color: 'rgba(192, 132, 252, 0.65)' },
+          { len: 27, spread: -0.25, color: 'rgba(147, 197, 253, 0.55)' },
+          { len: 20, spread: 0.5, color: 'rgba(255, 255, 255, 0.7)' },
+        ];
+
+        plumes.forEach((p) => {
+          const plumeAngle = dir + p.spread;
+          const tipX = baseX + Math.cos(plumeAngle) * p.len;
+          const tipY = baseY + Math.sin(plumeAngle) * p.len;
+          const midW = 5.5;
+
+          ctx.beginPath();
+          ctx.moveTo(baseX, baseY);
+          ctx.lineTo(
+            baseX + Math.cos(plumeAngle - 0.2) * (p.len * 0.5) - Math.sin(plumeAngle) * midW,
+            baseY + Math.sin(plumeAngle - 0.2) * (p.len * 0.5) + Math.cos(plumeAngle) * midW
+          );
+          ctx.lineTo(tipX, tipY);
+          ctx.lineTo(
+            baseX + Math.cos(plumeAngle + 0.2) * (p.len * 0.5) + Math.sin(plumeAngle) * midW,
+            baseY + Math.sin(plumeAngle + 0.2) * (p.len * 0.5) - Math.cos(plumeAngle) * midW
+          );
+          ctx.closePath();
+
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        });
+      };
+
+      // Left pectoral fin (crystal plumes)
+      drawCrystalFinPlumes(leftPecBase.x, leftPecBase.y, pecAngle + Math.PI * 0.5 + pecWave);
+      // Right pectoral fin (crystal plumes)
+      drawCrystalFinPlumes(rightPecBase.x, rightPecBase.y, pecAngle - Math.PI * 0.5 - pecWave);
+
+      // --- B. CRYSTAL PELVIC FINS (Segment 8) ---
       const leftPelv = leftPoints[8];
       const rightPelv = rightPoints[8];
-      ctx.fillStyle = 'rgba(240, 230, 255, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(leftPelv.x, leftPelv.y, pelvLen * 0.4, pelvLen, pecAngle + 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(rightPelv.x, rightPelv.y, pelvLen * 0.4, pelvLen, pecAngle - 0.3, 0, Math.PI * 2);
-      ctx.fill();
+      drawCrystalFinPlumes(leftPelv.x, leftPelv.y, pecAngle + Math.PI * 0.6);
+      drawCrystalFinPlumes(rightPelv.x, rightPelv.y, pecAngle - Math.PI * 0.6);
 
-      // --- C. DORSAL FIN (Vây lưng dọc sống lưng từ seg 4 -> 10) ---
-      ctx.beginPath();
-      ctx.moveTo(koi.segments[4].x, koi.segments[4].y);
-      for (let i = 5; i <= 10; i++) {
+      // --- C. SERRATED CRYSTAL DORSAL CREST (Vây lưng gai pha lê) ---
+      for (let i = 4; i <= 9; i++) {
         const seg = koi.segments[i];
-        const ridgeH = Math.sin(((i - 4) / 6) * Math.PI) * 7;
+        const spikeH = Math.sin(((i - 4) / 5) * Math.PI) * 13;
         const norm = koi.angle + Math.PI * 0.5;
-        ctx.lineTo(seg.x + Math.cos(norm) * ridgeH * 0.5, seg.y + Math.sin(norm) * ridgeH * 0.5);
-      }
-      for (let i = 10; i >= 4; i--) {
-        ctx.lineTo(koi.segments[i].x, koi.segments[i].y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fill();
+        const tipX = seg.x + Math.cos(norm) * spikeH;
+        const tipY = seg.y + Math.sin(norm) * spikeH;
 
-      // --- D. CONTINUOUS SMOOTH BODY SILHOUETTE (THÂN CÁ UỐN LƯỢN HOÀN TOÀN MỊN) ---
-      ctx.beginPath();
+        ctx.beginPath();
+        ctx.moveTo(seg.x - Math.cos(koi.angle) * 3, seg.y - Math.sin(koi.angle) * 3);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(seg.x + Math.cos(koi.angle) * 3, seg.y + Math.sin(koi.angle) * 3);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(244, 114, 182, 0.7)' : 'rgba(192, 132, 252, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+
+      // --- D. BASE CRYSTAL BODY SILHOUETTE ---
       const head = koi.segments[0];
       const headAngle = koi.angle;
+      const tailSeg = koi.segments[KOI_SEGMENTS - 1];
 
-      // Rounded snout
+      ctx.beginPath();
+      // Rounded crystal snout
       ctx.arc(
         head.x + Math.cos(headAngle) * 3,
         head.y + Math.sin(headAngle) * 3,
@@ -399,125 +439,82 @@ export default function DuskSceneCanvas() {
         headAngle + Math.PI * 0.5
       );
 
-      // Left flank spline
+      // Left flank
       for (let i = 1; i < KOI_SEGMENTS; i++) {
         const p = leftPoints[i];
         const prev = leftPoints[i - 1];
-        const cpX = (prev.x + p.x) * 0.5;
-        const cpY = (prev.y + p.y) * 0.5;
-        ctx.quadraticCurveTo(prev.x, prev.y, cpX, cpY);
+        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + p.x) * 0.5, (prev.y + p.y) * 0.5);
       }
-      const lastLeft = leftPoints[KOI_SEGMENTS - 1];
-      ctx.lineTo(lastLeft.x, lastLeft.y);
-
-      // Tail peduncle curve
-      const tailSeg = koi.segments[KOI_SEGMENTS - 1];
       ctx.lineTo(tailSeg.x, tailSeg.y);
 
-      // Right flank spline (back to head)
-      const lastRight = rightPoints[KOI_SEGMENTS - 1];
-      ctx.lineTo(lastRight.x, lastRight.y);
-      for (let i = KOI_SEGMENTS - 2; i >= 0; i--) {
+      // Right flank
+      for (let i = KOI_SEGMENTS - 1; i >= 1; i--) {
         const p = rightPoints[i];
-        const next = rightPoints[i + 1];
-        const cpX = (next.x + p.x) * 0.5;
-        const cpY = (next.y + p.y) * 0.5;
-        ctx.quadraticCurveTo(next.x, next.y, cpX, cpY);
+        const prev = rightPoints[i - 1];
+        ctx.quadraticCurveTo(p.x, p.y, (p.x + prev.x) * 0.5, (p.y + prev.y) * 0.5);
       }
       ctx.closePath();
 
-      // Body Gradient: Pearlescent white/lavender Nishikigoi base
-      const bodyGrad = ctx.createLinearGradient(head.x, head.y, tailSeg.x, tailSeg.y);
-      bodyGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-      bodyGrad.addColorStop(0.3, 'rgba(240, 235, 255, 0.88)');
-      bodyGrad.addColorStop(0.7, 'rgba(215, 200, 255, 0.82)');
-      bodyGrad.addColorStop(1, 'rgba(185, 170, 240, 0.7)');
+      // Translucent luminous crystal body fill
+      const crystalGrad = ctx.createLinearGradient(head.x, head.y, tailSeg.x, tailSeg.y);
+      crystalGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      crystalGrad.addColorStop(0.25, 'rgba(244, 114, 182, 0.78)'); // electric crystal pink
+      crystalGrad.addColorStop(0.65, 'rgba(192, 132, 252, 0.72)'); // amethyst crystal purple
+      crystalGrad.addColorStop(0.88, 'rgba(129, 140, 248, 0.65)'); // periwinkle
+      crystalGrad.addColorStop(1, 'rgba(99, 102, 241, 0.45)');
 
-      ctx.fillStyle = bodyGrad;
+      ctx.fillStyle = crystalGrad;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // --- E. NISHIKIGOI KOHAKU SPOTS (Mảng hoa văn đỏ cam cá chép Nhật) ---
-      // Head Crown Patch
-      ctx.save();
-      ctx.clip(); // Clip inside fish body!
+      // --- E. PRISMATIC CUT-CRYSTAL FACETS MESH (VẢY LĂNG KÍNH PHA LÊ KIM CƯƠNG) ---
+      for (let i = 0; i < KOI_SEGMENTS - 1; i++) {
+        const s1 = koi.segments[i];
+        const s2 = koi.segments[i + 1];
+        const l1 = leftPoints[i];
+        const l2 = leftPoints[i + 1];
+        const r1 = rightPoints[i];
+        const r2 = rightPoints[i + 1];
 
-      // 1. Head Coral Red Patch
-      const headPatchGrad = ctx.createRadialGradient(
-        head.x - Math.cos(headAngle) * 5,
-        head.y - Math.sin(headAngle) * 5,
-        2,
-        head.x - Math.cos(headAngle) * 5,
-        head.y - Math.sin(headAngle) * 5,
-        15
-      );
-      headPatchGrad.addColorStop(0, 'rgba(255, 95, 60, 0.85)');
-      headPatchGrad.addColorStop(0.6, 'rgba(255, 130, 80, 0.7)');
-      headPatchGrad.addColorStop(1, 'rgba(255, 130, 80, 0)');
-      ctx.fillStyle = headPatchGrad;
-      ctx.beginPath();
-      ctx.ellipse(
-        head.x - Math.cos(headAngle) * 4,
-        head.y - Math.sin(headAngle) * 4,
-        13,
-        9,
-        headAngle,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
+        // Left crystal diamond facet
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(l1.x, l1.y);
+        ctx.lineTo(l2.x, l2.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.closePath();
+        ctx.fillStyle = FACET_SHADES[(i * 2) % FACET_SHADES.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
 
-      // 2. Torso Kohaku Patch
-      const torsoSeg = koi.segments[4];
-      const torsoPatchGrad = ctx.createRadialGradient(
-        torsoSeg.x,
-        torsoSeg.y,
-        3,
-        torsoSeg.x,
-        torsoSeg.y,
-        18
-      );
-      torsoPatchGrad.addColorStop(0, 'rgba(255, 90, 45, 0.8)');
-      torsoPatchGrad.addColorStop(0.55, 'rgba(255, 125, 75, 0.65)');
-      torsoPatchGrad.addColorStop(1, 'rgba(255, 125, 75, 0)');
-      ctx.fillStyle = torsoPatchGrad;
-      ctx.beginPath();
-      ctx.ellipse(torsoSeg.x, torsoSeg.y, 16, 11, koi.angle + 0.1, 0, Math.PI * 2);
-      ctx.fill();
+        // Right crystal diamond facet
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.closePath();
+        ctx.fillStyle = FACET_SHADES[(i * 2 + 1) % FACET_SHADES.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
 
-      // 3. Lower Flank Patch
-      const lowerSeg = koi.segments[8];
-      const lowerGrad = ctx.createRadialGradient(
-        lowerSeg.x,
-        lowerSeg.y,
-        2,
-        lowerSeg.x,
-        lowerSeg.y,
-        14
-      );
-      lowerGrad.addColorStop(0, 'rgba(255, 95, 50, 0.75)');
-      lowerGrad.addColorStop(0.6, 'rgba(255, 135, 80, 0.55)');
-      lowerGrad.addColorStop(1, 'rgba(255, 135, 80, 0)');
-      ctx.fillStyle = lowerGrad;
-      ctx.beginPath();
-      ctx.ellipse(lowerSeg.x, lowerSeg.y, 13, 8, koi.angle - 0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle scale ridge highlight
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(head.x, head.y);
-      for (let i = 1; i < KOI_SEGMENTS - 2; i++) {
-        ctx.lineTo(koi.segments[i].x, koi.segments[i].y);
+        // Central spine facet triangle
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo((l1.x + r1.x) * 0.5, (l1.y + r1.y) * 0.5);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fill();
       }
-      ctx.stroke();
 
-      ctx.restore(); // Restore clip
-
-      // --- F. REALISTIC KOI EYES (Mắt cá hai bên đầu) ---
+      // --- F. CRYSTAL HEAD DETAILS & EYES ---
       const eyeOffsetAngle = 0.72;
       const eyeDist = 9.5;
       const leftEyeX = head.x + Math.cos(headAngle + eyeOffsetAngle) * eyeDist;
@@ -525,142 +522,113 @@ export default function DuskSceneCanvas() {
       const rightEyeX = head.x + Math.cos(headAngle - eyeOffsetAngle) * eyeDist;
       const rightEyeY = head.y + Math.sin(headAngle - eyeOffsetAngle) * eyeDist;
 
-      // Left eye
+      // Left faceted eye
       ctx.beginPath();
-      ctx.arc(leftEyeX, leftEyeY, 2.8, 0, Math.PI * 2);
+      ctx.arc(leftEyeX, leftEyeY, 3.2, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(leftEyeX + Math.cos(headAngle) * 0.8, leftEyeY + Math.sin(headAngle) * 0.8, 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#0b0622';
+      ctx.arc(leftEyeX, leftEyeY, 2.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#7c3aed';
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(leftEyeX + Math.cos(headAngle) * 1.2, leftEyeY + Math.sin(headAngle) * 1.2, 0.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-
-      // Right eye
-      ctx.beginPath();
-      ctx.arc(rightEyeX, rightEyeY, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(rightEyeX + Math.cos(headAngle) * 0.8, rightEyeY + Math.sin(headAngle) * 0.8, 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#0b0622';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(rightEyeX + Math.cos(headAngle) * 1.2, rightEyeY + Math.sin(headAngle) * 1.2, 0.6, 0, Math.PI * 2);
+      ctx.arc(leftEyeX + Math.cos(headAngle) * 0.8, leftEyeY + Math.sin(headAngle) * 0.8, 0.9, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      // --- G. DELICATE KOI BARBELS (Râu cá Koi nhô ra phía trước) ---
+      // Right faceted eye
+      ctx.beginPath();
+      ctx.arc(rightEyeX, rightEyeY, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rightEyeX, rightEyeY, 2.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#7c3aed';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rightEyeX + Math.cos(headAngle) * 0.8, rightEyeY + Math.sin(headAngle) * 0.8, 0.9, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Glowing whisker barbels
       const snoutX = head.x + Math.cos(headAngle) * 6;
       const snoutY = head.y + Math.sin(headAngle) * 6;
-      const barbelWag = Math.sin(koi.swimTime * 1.6) * 0.2;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.lineWidth = 1;
-
-      // Left barbel
       ctx.beginPath();
       ctx.moveTo(snoutX, snoutY);
       ctx.quadraticCurveTo(
-        snoutX + Math.cos(headAngle + 0.6 + barbelWag) * 8,
-        snoutY + Math.sin(headAngle + 0.6 + barbelWag) * 8,
-        snoutX + Math.cos(headAngle + 0.8 + barbelWag) * 13,
-        snoutY + Math.sin(headAngle + 0.8 + barbelWag) * 13
+        snoutX + Math.cos(headAngle + 0.6) * 8,
+        snoutY + Math.sin(headAngle + 0.6) * 8,
+        snoutX + Math.cos(headAngle + 0.8) * 14,
+        snoutY + Math.sin(headAngle + 0.8) * 14
       );
       ctx.stroke();
 
-      // Right barbel
       ctx.beginPath();
       ctx.moveTo(snoutX, snoutY);
       ctx.quadraticCurveTo(
-        snoutX + Math.cos(headAngle - 0.6 - barbelWag) * 8,
-        snoutY + Math.sin(headAngle - 0.6 - barbelWag) * 8,
-        snoutX + Math.cos(headAngle - 0.8 - barbelWag) * 13,
-        snoutY + Math.sin(headAngle - 0.8 - barbelWag) * 13
+        snoutX + Math.cos(headAngle - 0.6) * 8,
+        snoutY + Math.sin(headAngle - 0.6) * 8,
+        snoutX + Math.cos(headAngle - 0.8) * 14,
+        snoutY + Math.sin(headAngle - 0.8) * 14
       );
       ctx.stroke();
 
-      // --- H. CAUDAL TAIL FIN (VÂY ĐUÔI VOAN UỐN LƯỢN XÒE RỘNG) ---
+      // --- G. RADIANT CRYSTAL BUTTERFLY TAIL FIN (VÂY ĐUÔI BƯỚM PHA LÊ LỘNG LẪY) ---
       const tailBase = koi.segments[KOI_SEGMENTS - 1];
       const prevTail = koi.segments[KOI_SEGMENTS - 2];
       const tailAngle = Math.atan2(tailBase.y - prevTail.y, tailBase.x - prevTail.x);
-      const wag = Math.sin(koi.swimTime * 1.25) * 0.6;
-      const tailLen = 46;
+      const wag = Math.sin(koi.swimTime * 1.3) * 0.58;
 
-      ctx.beginPath();
-      ctx.moveTo(tailBase.x, tailBase.y);
+      // Draw multi-feathered crystal plumes forming the butterfly tail
+      const tailRays = [
+        // Upper Lobe Rays
+        { angleOffset: wag + 0.65, len: 48, w: 7, color: 'rgba(244, 114, 182, 0.85)' },
+        { angleOffset: wag + 0.48, len: 52, w: 8, color: 'rgba(232, 121, 249, 0.8)' },
+        { angleOffset: wag + 0.32, len: 44, w: 7, color: 'rgba(192, 132, 252, 0.75)' },
+        { angleOffset: wag + 0.16, len: 32, w: 5, color: 'rgba(147, 197, 253, 0.7)' },
+        // Lower Lobe Rays
+        { angleOffset: wag - 0.16, len: 32, w: 5, color: 'rgba(147, 197, 253, 0.7)' },
+        { angleOffset: wag - 0.32, len: 44, w: 7, color: 'rgba(192, 132, 252, 0.75)' },
+        { angleOffset: wag - 0.48, len: 52, w: 8, color: 'rgba(232, 121, 249, 0.8)' },
+        { angleOffset: wag - 0.65, len: 48, w: 7, color: 'rgba(244, 114, 182, 0.85)' },
+      ];
 
-      // Top lobe of caudal fin
-      ctx.bezierCurveTo(
-        tailBase.x + Math.cos(tailAngle + wag + 0.35) * (tailLen * 0.5),
-        tailBase.y + Math.sin(tailAngle + wag + 0.35) * (tailLen * 0.5),
-        tailBase.x + Math.cos(tailAngle + wag + 0.55) * (tailLen * 0.85),
-        tailBase.y + Math.sin(tailAngle + wag + 0.55) * (tailLen * 0.85),
-        tailBase.x + Math.cos(tailAngle + wag + 0.45) * tailLen,
-        tailBase.y + Math.sin(tailAngle + wag + 0.45) * tailLen
-      );
+      tailRays.forEach((r) => {
+        const rAngle = tailAngle + r.angleOffset;
+        const tipX = tailBase.x + Math.cos(rAngle) * r.len;
+        const tipY = tailBase.y + Math.sin(rAngle) * r.len;
 
-      // Tail fork notch
-      ctx.quadraticCurveTo(
-        tailBase.x + Math.cos(tailAngle + wag) * (tailLen * 0.72),
-        tailBase.y + Math.sin(tailAngle + wag) * (tailLen * 0.72),
-        tailBase.x + Math.cos(tailAngle + wag - 0.45) * tailLen,
-        tailBase.y + Math.sin(tailAngle + wag - 0.45) * tailLen
-      );
-
-      // Bottom lobe of caudal fin
-      ctx.bezierCurveTo(
-        tailBase.x + Math.cos(tailAngle + wag - 0.55) * (tailLen * 0.85),
-        tailBase.y + Math.sin(tailAngle + wag - 0.55) * (tailLen * 0.85),
-        tailBase.x + Math.cos(tailAngle + wag - 0.35) * (tailLen * 0.5),
-        tailBase.y + Math.sin(tailAngle + wag - 0.35) * (tailLen * 0.5),
-        tailBase.x,
-        tailBase.y
-      );
-      ctx.closePath();
-
-      const tailGrad = ctx.createLinearGradient(
-        tailBase.x,
-        tailBase.y,
-        tailBase.x + Math.cos(tailAngle + wag) * tailLen,
-        tailBase.y + Math.sin(tailAngle + wag) * tailLen
-      );
-      tailGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      tailGrad.addColorStop(0.4, 'rgba(255, 160, 120, 0.6)');
-      tailGrad.addColorStop(0.75, 'rgba(220, 200, 255, 0.4)');
-      tailGrad.addColorStop(1, 'rgba(180, 150, 255, 0.1)');
-      ctx.fillStyle = tailGrad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Tail fin ray filaments
-      for (let r = -3; r <= 3; r++) {
-        const rayAngle = tailAngle + wag + (r * 0.12);
-        const rayLen = tailLen * (1 - Math.abs(r) * 0.08);
         ctx.beginPath();
         ctx.moveTo(tailBase.x, tailBase.y);
         ctx.lineTo(
-          tailBase.x + Math.cos(rayAngle) * rayLen,
-          tailBase.y + Math.sin(rayAngle) * rayLen
+          tailBase.x + Math.cos(rAngle - 0.1) * (r.len * 0.5) - Math.sin(rAngle) * (r.w * 0.5),
+          tailBase.y + Math.sin(rAngle - 0.1) * (r.len * 0.5) + Math.cos(rAngle) * (r.w * 0.5)
         );
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.lineWidth = 0.8;
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(
+          tailBase.x + Math.cos(rAngle + 0.1) * (r.len * 0.5) + Math.sin(rAngle) * (r.w * 0.5),
+          tailBase.y + Math.sin(rAngle + 0.1) * (r.len * 0.5) - Math.cos(rAngle) * (r.w * 0.5)
+        );
+        ctx.closePath();
+
+        ctx.fillStyle = r.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 0.9;
         ctx.stroke();
-      }
+      });
 
       ctx.restore();
 
       // ========================================================
-      // 4. AMBIENT LOTUS FIREFLIES
+      // 5. AMBIENT LOTUS FIREFLIES
       // ========================================================
       for (const f of fireflies) {
         f.x += f.vx;
         f.y += f.vy;
-        f.pulse += 0.04;
+        f.pulse += 0.035;
 
         if (f.x < 0) f.x = width;
         if (f.x > width) f.x = 0;
@@ -671,8 +639,6 @@ export default function DuskSceneCanvas() {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
         ctx.fillStyle = `${f.color} ${alpha})`;
-        ctx.shadowColor = f.color + ' 0.8)';
-        ctx.shadowBlur = 8;
         ctx.fill();
       }
 
@@ -693,10 +659,11 @@ export default function DuskSceneCanvas() {
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
       {/* 1. Day Plate (Dusk Lotus Pond fallback still image) */}
       <div
-        className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
+        ref={dayPlateRef}
+        className="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
         style={{
           backgroundImage: `url("${DAY_PLATE_URL}")`,
-          opacity: Math.max(0, 1 - scrollProgress * 1.5),
+          opacity: 1,
         }}
       />
 
@@ -709,9 +676,9 @@ export default function DuskSceneCanvas() {
         playsInline
         preload="auto"
         crossOrigin="anonymous"
-        className="absolute inset-0 w-full h-full object-cover mix-blend-screen transition-opacity duration-1000"
+        className="absolute inset-0 w-full h-full object-cover mix-blend-screen transition-opacity duration-700"
         style={{
-          opacity: Math.max(0.4, 0.9 - scrollProgress * 0.8),
+          opacity: 0.9,
           filter: 'contrast(1.08) saturate(1.15) brightness(0.92)',
         }}
         src={VIDEO_URL}
@@ -719,24 +686,25 @@ export default function DuskSceneCanvas() {
 
       {/* 3. Deep Violet Crossfade Gradient (Middle Sections) */}
       <div
-        className="absolute inset-0 transition-opacity duration-700"
+        className="absolute inset-0"
         style={{
           background:
             'radial-gradient(ellipse 90% 70% at 50% 30%, rgba(20, 10, 55, 0.65) 0%, rgba(13, 8, 48, 0.92) 100%)',
-          opacity: 0.75 + scrollProgress * 0.2,
+          opacity: 0.78,
         }}
       />
 
-      {/* 4. Night Plate (Dim glowing lotuses and stars behind footer) */}
+      {/* 4. Night Plate (Dim glowing lotuses behind footer) */}
       <div
-        className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 mix-blend-lighten"
+        ref={nightPlateRef}
+        className="absolute inset-0 bg-cover bg-center transition-opacity duration-700 mix-blend-lighten"
         style={{
           backgroundImage: `url("${NIGHT_PLATE_URL}")`,
-          opacity: Math.max(0, (scrollProgress - 0.4) * 1.6),
+          opacity: 0,
         }}
       />
 
-      {/* 5. Canvas Ripple Lens & Majestic Swimming Japanese Koi Fish Overlay */}
+      {/* 5. Canvas Ripple Lens & Luminous Crystal Koi Fish Overlay */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
