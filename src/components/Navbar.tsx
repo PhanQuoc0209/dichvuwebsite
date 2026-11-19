@@ -4,12 +4,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { 
-  ChevronDown, ChevronRight, X, Phone, Mail, MessageCircle, Shield, FileText
+  ChevronDown, ChevronRight, X, Phone, Mail, MessageCircle, Shield, FileText, Sun, Moon
 } from 'lucide-react';
 import PvqLogo from '@/components/PvqLogo';
 
 export default function Navbar() {
-  const { currentUser, switchRole, currency, setCurrency, openConsultation } = useApp();
+  const { currentUser, switchRole, currency, setCurrency, openConsultation, theme, toggleTheme } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [hiddenNavbar, setHiddenNavbar] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -138,8 +138,28 @@ export default function Navbar() {
             </Link>
           </nav>
 
-          {/* 3. RIGHT: "HỒ SƠ NĂNG LỰC" BUTTON (WHITE PILL AS IN ẢNH 2) + MOBILE HAMBURGER */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* 3. RIGHT: THEME TOGGLE, "HỒ SƠ NĂNG LỰC" BUTTON + MOBILE HAMBURGER */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            {/* Light / Dark Mode Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Chuyển sang Chế độ Sáng (Nền Trắng)' : 'Chuyển sang Chế độ Tối (Nền Đen)'}
+              aria-label="Toggle theme mode"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 transition-all active:scale-95 text-xs font-semibold backdrop-blur-md cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-4 h-4 text-amber-400" />
+                  <span className="hidden md:inline text-xs">Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 text-indigo-500" />
+                  <span className="hidden md:inline text-xs">Tối</span>
+                </>
+              )}
+            </button>
+
             {/* Hồ sơ năng lực button */}
             <button
               onClick={() => openConsultation()}
@@ -232,8 +252,37 @@ export default function Navbar() {
                 <span>Hồ sơ năng lực</span>
               </button>
 
-              {/* Currency Switcher */}
+              {/* Theme Switcher in Mobile Drawer */}
               <div className="flex items-center justify-between text-xs pt-2">
+                <span className="text-slate-400 font-medium">Giao diện:</span>
+                <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/10">
+                  <button
+                    onClick={() => {
+                      if (theme !== 'dark') toggleTheme();
+                    }}
+                    className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-bold transition-all ${
+                      theme === 'dark' ? 'bg-[#84cc16] text-slate-950 shadow-sm' : 'text-slate-300'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    <span>Tối</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (theme !== 'light') toggleTheme();
+                    }}
+                    className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-bold transition-all ${
+                      theme === 'light' ? 'bg-[#84cc16] text-slate-950 shadow-sm' : 'text-slate-300'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    <span>Sáng</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Currency Switcher */}
+              <div className="flex items-center justify-between text-xs pt-1">
                 <span className="text-slate-400 font-medium">Tiền tệ hiển thị:</span>
                 <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/10">
                   <button

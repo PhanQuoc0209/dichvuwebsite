@@ -119,6 +119,8 @@ export default function DuskSceneCanvas() {
       time += 0.02;
       koi.swimTime += 0.08;
 
+      const isLight = typeof document !== 'undefined' && document.documentElement.classList.contains('light');
+
       ctx.clearRect(0, 0, width, height);
 
       // Smooth mouse follow
@@ -139,7 +141,9 @@ export default function DuskSceneCanvas() {
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(r.x, r.y, r.radius * 1.3, r.radius * 0.72, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.28})`;
+        ctx.strokeStyle = isLight
+          ? `rgba(15, 23, 42, ${r.alpha * 0.16})`
+          : `rgba(255, 255, 255, ${r.alpha * 0.28})`;
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
@@ -147,7 +151,9 @@ export default function DuskSceneCanvas() {
         if (r.radius > 16) {
           ctx.beginPath();
           ctx.ellipse(r.x, r.y, (r.radius - 12) * 1.3, (r.radius - 12) * 0.72, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(132, 204, 22, ${r.alpha * 0.18})`;
+          ctx.strokeStyle = isLight
+            ? `rgba(101, 163, 13, ${r.alpha * 0.22})`
+            : `rgba(132, 204, 22, ${r.alpha * 0.18})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }

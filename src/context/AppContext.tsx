@@ -47,6 +47,11 @@ interface AppContextType {
   openConsultation: (template?: WebsiteTemplate | unknown) => void;
   closeConsultation: () => void;
 
+  // Theme mode (Dark obsidian mrweb / Light clean white)
+  theme: 'dark' | 'light';
+  toggleTheme: () => void;
+  setTheme: (t: 'dark' | 'light') => void;
+
   // Toast notifications
   toastMessage: string | null;
   showToast: (msg: string) => void;
@@ -67,11 +72,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [selectedConsultationTemplate, setSelectedConsultationTemplate] = useState<WebsiteTemplate | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   // Load from localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
+        const savedTheme = localStorage.getItem('pvq_theme') as 'dark' | 'light' | null;
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          setTheme(savedTheme);
+          if (savedTheme === 'light') {
+            document.documentElement.classList.add('light');
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          }
+        } else {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        }
+
         const savedProjects = localStorage.getItem('nectarline_projects');
         if (savedProjects) setCustomProjects(JSON.parse(savedProjects));
         
@@ -110,6 +131,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('nectarline_currency', next);
     }
     showToast(`Đã chuyển đổi tiền tệ sang ${next}`);
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('pvq_theme', next);
+          if (next === 'light') {
+            document.documentElement.classList.add('light');
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      showToast(`Đã chuyển sang chế độ ${next === 'light' ? 'Sáng (Nền Trắng)' : 'Tối (Nền Đen)'}`);
+      return next;
+    });
   };
 
   const formatPrice = (vnd: number, usd?: number): string => {
@@ -280,7 +323,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         openConsultation,
         closeConsultation,
         toastMessage,
-        showToast
+        showToast,
+        theme,
+        toggleTheme,
+        setTheme: (t: 'dark' | 'light') => {
+          setTheme(t);
+          if (typeof window !== 'undefined') {
+            try {
+              localStorage.setItem('pvq_theme', t);
+              if (t === 'light') {
+                document.documentElement.classList.add('light');
+                document.documentElement.classList.remove('dark');
+              } else {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+              }
+            } catch (err) {
+              console.error(err);
+            }
+          }
+        }
       }}
     >
       {children}
