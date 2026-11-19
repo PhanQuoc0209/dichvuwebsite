@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AppProvider } from '@/context/AppContext';
+import DuskSceneCanvas from '@/components/DuskSceneCanvas';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LiveDemoModal from '@/components/LiveDemoModal';
@@ -22,13 +23,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className="scroll-smooth">
-      <body className="bg-white text-slate-900 min-h-screen selection:bg-lime-300 selection:text-slate-950 relative antialiased">
+      <body className="bg-[#0d0830] text-[#f4f2ff] min-h-screen selection:bg-[#6f78ff]/30 selection:text-white relative antialiased">
         <AppProvider>
+          {/* Fixed scene background stack (dusk lotus pond canvas & ethereal koi) */}
+          <DuskSceneCanvas />
+
           {/* Navigation Bar */}
           <Navbar />
 
           {/* Main Content Area */}
-          <main className="relative z-10 min-h-screen flex flex-col pt-16 sm:pt-20 bg-white">
+          <main className="relative z-10 min-h-screen flex flex-col pt-16 sm:pt-20 bg-transparent">
             {children}
           </main>
 
