@@ -52,6 +52,10 @@ interface AppContextType {
   toggleTheme: () => void;
   setTheme: (t: 'dark' | 'light') => void;
 
+  // Koi creature canvas toggle
+  showKoi: boolean;
+  toggleKoi: () => void;
+
   // Toast notifications
   toastMessage: string | null;
   showToast: (msg: string) => void;
@@ -73,11 +77,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [selectedConsultationTemplate, setSelectedConsultationTemplate] = useState<WebsiteTemplate | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [showKoi, setShowKoi] = useState<boolean>(true);
 
   // Load from localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
+        const savedKoi = localStorage.getItem('pvq_show_koi');
+        if (savedKoi !== null) {
+          setShowKoi(savedKoi === 'true');
+        }
+
         const savedTheme = localStorage.getItem('pvq_theme') as 'dark' | 'light' | null;
         if (savedTheme === 'light' || savedTheme === 'dark') {
           setTheme(savedTheme);
@@ -151,6 +161,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
       showToast(`Đã chuyển sang chế độ ${next === 'light' ? 'Sáng (Nền Trắng)' : 'Tối (Nền Đen)'}`);
+      return next;
+    });
+  };
+
+  const toggleKoi = () => {
+    setShowKoi((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('pvq_show_koi', String(next));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      showToast(`Đã ${next ? 'bật' : 'tắt'} hiệu ứng sinh vật nước`);
       return next;
     });
   };
@@ -326,6 +351,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast,
         theme,
         toggleTheme,
+        showKoi,
+        toggleKoi,
         setTheme: (t: 'dark' | 'light') => {
           setTheme(t);
           if (typeof window !== 'undefined') {

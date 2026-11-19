@@ -4,12 +4,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { 
-  ChevronDown, ChevronRight, X, Phone, Mail, MessageCircle, Shield, FileText, Sun, Moon
+  ChevronDown, ChevronRight, X, Phone, Mail, MessageCircle, Shield, FileText, Sun, Moon, Fish
 } from 'lucide-react';
 import PvqLogo from '@/components/PvqLogo';
 
 export default function Navbar() {
-  const { currentUser, switchRole, currency, setCurrency, openConsultation, theme, toggleTheme } = useApp();
+  const { currentUser, switchRole, currency, setCurrency, openConsultation, theme, toggleTheme, showKoi, toggleKoi } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [hiddenNavbar, setHiddenNavbar] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -138,8 +138,23 @@ export default function Navbar() {
             </Link>
           </nav>
 
-          {/* 3. RIGHT: THEME TOGGLE, "HỒ SƠ NĂNG LỰC" BUTTON + MOBILE HAMBURGER */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {/* 3. RIGHT: THEME TOGGLE, KOI TOGGLE, "HỒ SƠ NĂNG LỰC" BUTTON + MOBILE HAMBURGER */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Fish Animation Toggle Button */}
+            <button
+              onClick={toggleKoi}
+              title={showKoi ? 'Tắt hiệu ứng sinh vật nước (Tối ưu độ mượt 100%)' : 'Bật hiệu ứng sinh vật nước'}
+              aria-label="Toggle koi animation"
+              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border transition-all active:scale-95 text-xs font-semibold backdrop-blur-md cursor-pointer ${
+                showKoi
+                  ? 'border-lime-500/40 bg-lime-500/10 text-lime-400 hover:bg-lime-500/20'
+                  : 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-400'
+              }`}
+            >
+              <Fish className={`w-4 h-4 ${showKoi ? 'text-lime-400' : 'text-slate-500'}`} />
+              <span className="hidden xl:inline text-xs">{showKoi ? 'Cá: Bật' : 'Cá: Tắt'}</span>
+            </button>
+
             {/* Light / Dark Mode Toggle Button */}
             <button
               onClick={toggleTheme}
@@ -279,6 +294,22 @@ export default function Navbar() {
                     <span>Sáng</span>
                   </button>
                 </div>
+              </div>
+
+              {/* Fish Animation Toggle in Mobile Drawer */}
+              <div className="flex items-center justify-between text-xs pt-1">
+                <span className="text-slate-400 font-medium">Hiệu ứng cá:</span>
+                <button
+                  onClick={toggleKoi}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-bold transition-all border ${
+                    showKoi
+                      ? 'bg-[#84cc16] text-slate-950 border-[#84cc16] shadow-sm'
+                      : 'bg-white/5 text-slate-400 border-white/10'
+                  }`}
+                >
+                  <Fish className="w-3.5 h-3.5" />
+                  <span>{showKoi ? 'Đang Bật' : 'Đang Tắt'}</span>
+                </button>
               </div>
 
               {/* Currency Switcher */}

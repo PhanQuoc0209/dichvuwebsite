@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   title: 'pvq.web — Kho Mẫu Website & Phần Mềm Cao Cấp 2026',
   description:
     'pvq.web: Nền tảng thiết kế website chuyên nghiệp, chuẩn SEO, website bán hàng e-commerce, landing page chuyển đổi, ứng dụng và phần mềm theo yêu cầu. Báo giá trọn gói minh bạch, tặng tên miền và hosting.',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+    apple: '/icon.svg',
+  },
 };
 
 export default function RootLayout({

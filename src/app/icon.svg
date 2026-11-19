@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="pvqStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16" />
+      <stop offset="50%" stop-color="#a3e635" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#84cc16" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Background rounded squircle matching Ảnh 1 with glowing neon lime border -->
+  <rect x="7" y="7" width="114" height="114" rx="30" fill="#0c0c10" stroke="#84cc16" stroke-width="5" filter="url(#neonGlow)" />
+
+  <!-- Inner subtle ambient glow -->
+  <circle cx="64" cy="64" r="44" fill="#84cc16" fill-opacity="0.08" />
+
+  <!-- Letter 'p': Left vertical stem + rounded top bowl -->
+  <path
+    d="M 37 92 L 37 36 C 37 36 55 36 55 48 C 55 60 37 60 37 60"
+    stroke="url(#pvqStrokeGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+
+  <!-- Letter 'v': Center sharp vertex dipping downward -->
+  <path
+    d="M 50 60 L 64 88 L 78 60"
+    stroke="#ffffff"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+
+  <!-- Letter 'q': Right vertical stem + rounded top-left bowl -->
+  <path
+    d="M 91 92 L 91 36 C 91 36 73 36 73 48 C 73 60 91 60 91 60"
+    stroke="url(#pvqStrokeGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+
+  <!-- Central green accent jewel dot -->
+  <circle cx="64" cy="45" r="4" fill="#84cc16" />
+</svg>
