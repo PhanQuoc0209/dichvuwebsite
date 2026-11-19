@@ -17,9 +17,9 @@ export default function PvqLogo({
     <div className="flex items-center gap-2.5 sm:gap-3 group select-none">
       {/* Monogram Icon Container */}
       <div
-        className={`${className} relative rounded-xl bg-gradient-to-br from-[#84cc16] via-[#6366f1] to-[#a855f7] p-[1.5px] shadow-lg shadow-indigo-500/25 group-hover:scale-105 group-hover:shadow-lime-500/20 transition-all duration-300`}
+        className={`${className} relative rounded-xl bg-gradient-to-br from-[#84cc16] via-[#a3e635] to-white p-[1.5px] shadow-lg shadow-lime-500/20 group-hover:scale-105 group-hover:shadow-lime-500/30 transition-all duration-300`}
       >
-        <div className="w-full h-full bg-[#0d0728] rounded-[10px] flex items-center justify-center overflow-hidden p-1">
+        <div className="w-full h-full bg-[#0d0d10] rounded-[10px] flex items-center justify-center overflow-hidden p-1">
           {/* Custom PVQ Fused Monogram SVG */}
           <svg
             className="w-full h-full text-white"
@@ -30,8 +30,8 @@ export default function PvqLogo({
             <defs>
               <linearGradient id="pvqStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#84cc16" />
-                <stop offset="50%" stopColor="#818cf8" />
-                <stop offset="100%" stopColor="#c084fc" />
+                <stop offset="50%" stopColor="#a3e635" />
+                <stop offset="100%" stopColor="#ffffff" />
               </linearGradient>
               <filter id="pvqGlow" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation="3" result="blur" />

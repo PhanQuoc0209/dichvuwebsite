@@ -391,7 +391,7 @@ export default function CustomerDashboardPage() {
 
                   {/* Quotation Action Banner if quotation_sent */}
                   {proj.status === 'Quotation Sent' && (
-                    <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 to-indigo-950/40 border border-[var(--peri)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="p-5 rounded-2xl bg-[#141418] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
                         <span className="text-[11px] font-mono uppercase text-[var(--peri-2)] block">
                           Quotation Prepared by Studio Lead

@@ -151,7 +151,7 @@ export default function WebsiteDetailPage() {
 
           <div className="flex items-center gap-2">
             {is3D && (
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-purple-900/30 border border-purple-500/30">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
                 <button
                   onClick={() => setInteractiveMode(true)}
                   className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -340,7 +340,7 @@ export default function WebsiteDetailPage() {
             </div>
 
             {/* Quà tặng đi kèm */}
-            <div className="p-3.5 rounded-2xl bg-purple-950/30 border border-[var(--accent-mint)]/30 space-y-2">
+            <div className="p-3.5 rounded-2xl bg-white/5 border border-lime-500/30 space-y-2">
               <span className="text-xs font-mono text-[var(--accent-mint)] font-semibold flex items-center gap-1.5">
                 <Gift className="w-4 h-4" /> Quà Tặng Khủng Đi Kèm:
               </span>

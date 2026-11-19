@@ -2,48 +2,8 @@
 
 import React, { useEffect, useRef } from 'react';
 
-const VIDEO_URL =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261104_160514_d8369d6e-d8ba-4532-9751-b32e0c8aaf75.mp4';
-const DAY_PLATE_URL =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_151305_25ef1f45-0886-491c-a7a8-81e296402d5a.png&w=2400&q=85';
-const NIGHT_PLATE_URL =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_151304_3b7ab857-b4c2-4f5a-8d7f-e1ec429185a5.png&w=2400&q=85';
-
 export default function DuskSceneCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dayPlateRef = useRef<HTMLDivElement | null>(null);
-  const nightPlateRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  // Throttled scroll listener updating DOM refs directly (ZERO React re-renders = ZERO scroll lag)
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-
-          if (dayPlateRef.current) {
-            dayPlateRef.current.style.opacity = String(Math.max(0, 1 - progress * 1.5));
-          }
-          if (videoRef.current) {
-            videoRef.current.style.opacity = String(Math.max(0.4, 0.9 - progress * 0.8));
-          }
-          if (nightPlateRef.current) {
-            nightPlateRef.current.style.opacity = String(Math.max(0, (progress - 0.4) * 1.6));
-          }
-
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -96,7 +56,7 @@ export default function DuskSceneCanvas() {
           y: e.clientY,
           radius: 4,
           maxRadius: Math.random() * 85 + 45,
-          alpha: 0.4,
+          alpha: 0.35,
           speed: Math.random() * 1.4 + 1.1,
         });
       }
@@ -109,7 +69,7 @@ export default function DuskSceneCanvas() {
           y: e.clientY,
           radius: 4 + i * 8,
           maxRadius: 85 + i * 25,
-          alpha: 0.65 - i * 0.15,
+          alpha: 0.55 - i * 0.15,
           speed: 1.8 + i * 0.6,
         });
       }
@@ -118,22 +78,22 @@ export default function DuskSceneCanvas() {
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mousedown', onMouseDown);
 
-    // Ambient lotus fireflies/sparks
-    const fireflies = Array.from({ length: 30 }, () => ({
+    // Minimalist ambient fireflies/sparks (monochrome white & neon lime)
+    const fireflies = Array.from({ length: 24 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.35 - 0.15,
-      radius: Math.random() * 2 + 1,
-      color: Math.random() > 0.4 ? 'rgba(215, 205, 255,' : 'rgba(255, 185, 225,',
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.3 - 0.1,
+      radius: Math.random() * 1.8 + 0.8,
+      color: Math.random() > 0.4 ? 'rgba(255, 255, 255,' : 'rgba(132, 204, 22,',
       pulse: Math.random() * Math.PI * 2,
     }));
 
     // ========================================================
-    // ETHEREAL CRYSTAL KOI FISH (ORIGINAL SIGNATURE CREATURE)
-    // - Multi-segment pearlescent body with crystal pink/violet/white gradient
-    // - Fluid sinusoidal swimming hydrodynamics
-    // - Butterfly caudal tail & delicate translucent pectoral fins
+    // ETHEREAL CRYSTAL KOI FISH (MINIMALIST LUXURY EDITION)
+    // - Luminous crystal silver-white core with subtle neon lime luminescence
+    // - Smooth 60fps swimming hydrodynamics
+    // - Delicate crystal caudal tail & pectoral fins
     // ========================================================
     const KOI_SEGMENTS = 14;
     const koi = {
@@ -179,16 +139,16 @@ export default function DuskSceneCanvas() {
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(r.x, r.y, r.radius * 1.3, r.radius * 0.72, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(185, 195, 255, ${r.alpha * 0.42})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.28})`;
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         // Inner harmonic wave
         if (r.radius > 16) {
           ctx.beginPath();
           ctx.ellipse(r.x, r.y, (r.radius - 12) * 1.3, (r.radius - 12) * 0.72, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(225, 215, 255, ${r.alpha * 0.22})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(132, 204, 22, ${r.alpha * 0.18})`;
+          ctx.lineWidth = 0.8;
           ctx.stroke();
         }
         ctx.restore();
@@ -209,7 +169,7 @@ export default function DuskSceneCanvas() {
           koi.targetY = mouse.y + Math.sin(time * 0.8) * 85;
         }
       } else {
-        // Natural figure-8 lotus pond patrol
+        // Natural figure-8 pond patrol
         koi.targetX = width * 0.5 + Math.cos(time * 0.4) * (width * 0.26);
         koi.targetY = height * 0.4 + Math.sin(time * 0.8) * (height * 0.18);
       }
@@ -245,24 +205,23 @@ export default function DuskSceneCanvas() {
         curr.y = prev.y + Math.sin(segAngle + wave * 0.05) * segDist;
       }
 
-      // Render Original Koi Crystal Body
+      // Render Koi Crystal Body
       ctx.save();
-      ctx.shadowColor = 'rgba(110, 80, 200, 0.45)';
-      ctx.shadowBlur = 24;
+      ctx.shadowColor = 'rgba(132, 204, 22, 0.35)';
+      ctx.shadowBlur = 20;
 
       // Draw spine segments from tail to head
       for (let i = KOI_SEGMENTS - 1; i >= 0; i--) {
         const seg = koi.segments[i];
         const segW = seg.width;
 
-        // Crystal pearlescent gradient (white core -> crystal pink -> lavender -> deep violet)
+        // Crystal silver & neon lime luminescence
         const grad = ctx.createRadialGradient(seg.x, seg.y, 2, seg.x, seg.y, segW + 6);
-        const alpha = Math.min(0.68, 0.22 + (1 - i / KOI_SEGMENTS) * 0.46);
+        const alpha = Math.min(0.72, 0.25 + (1 - i / KOI_SEGMENTS) * 0.48);
         grad.addColorStop(0, `rgba(255, 255, 255, ${alpha + 0.22})`);
-        grad.addColorStop(0.35, `rgba(244, 180, 230, ${alpha * 0.9})`);
-        grad.addColorStop(0.65, `rgba(180, 195, 255, ${alpha})`);
-        grad.addColorStop(0.85, `rgba(140, 105, 240, ${alpha * 0.6})`);
-        grad.addColorStop(1, 'rgba(80, 50, 180, 0)');
+        grad.addColorStop(0.4, `rgba(240, 248, 255, ${alpha * 0.9})`);
+        grad.addColorStop(0.75, `rgba(163, 230, 53, ${alpha * 0.55})`);
+        grad.addColorStop(1, 'rgba(132, 204, 22, 0)');
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -284,8 +243,8 @@ export default function DuskSceneCanvas() {
             seg.x + Math.cos(finAngle1) * finLen,
             seg.y + Math.sin(finAngle1) * finLen
           );
-          ctx.strokeStyle = 'rgba(235, 215, 255, 0.65)';
-          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.lineWidth = 3;
           ctx.stroke();
 
           // Translucent fin membrane
@@ -294,7 +253,7 @@ export default function DuskSceneCanvas() {
             seg.y + Math.sin(finAngle1 - 0.4) * (finLen * 0.65)
           );
           ctx.closePath();
-          ctx.fillStyle = 'rgba(235, 190, 250, 0.25)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
           ctx.fill();
 
           // Right Fin
@@ -306,8 +265,8 @@ export default function DuskSceneCanvas() {
             seg.x + Math.cos(finAngle2) * finLen,
             seg.y + Math.sin(finAngle2) * finLen
           );
-          ctx.strokeStyle = 'rgba(235, 215, 255, 0.65)';
-          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.lineWidth = 3;
           ctx.stroke();
 
           ctx.lineTo(
@@ -315,11 +274,11 @@ export default function DuskSceneCanvas() {
             seg.y + Math.sin(finAngle2 + 0.4) * (finLen * 0.65)
           );
           ctx.closePath();
-          ctx.fillStyle = 'rgba(235, 190, 250, 0.25)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
           ctx.fill();
         }
 
-        // Translucent Caudal Butterfly Tail Fin at end
+        // Translucent Caudal Tail Fin at end
         if (i === KOI_SEGMENTS - 1) {
           const tailAngle = Math.atan2(seg.y - koi.segments[i - 1].y, seg.x - koi.segments[i - 1].x);
           const wag = Math.sin(koi.swimTime * 1.2) * 0.52;
@@ -347,35 +306,35 @@ export default function DuskSceneCanvas() {
             seg.x + Math.cos(tailAngle + wag) * tailLen,
             seg.y + Math.sin(tailAngle + wag) * tailLen
           );
-          tailGrad.addColorStop(0, 'rgba(255, 255, 255, 0.68)');
-          tailGrad.addColorStop(0.4, 'rgba(235, 190, 250, 0.45)');
-          tailGrad.addColorStop(1, 'rgba(180, 195, 255, 0.18)');
+          tailGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+          tailGrad.addColorStop(0.5, 'rgba(163, 230, 53, 0.35)');
+          tailGrad.addColorStop(1, 'rgba(255, 255, 255, 0.1)');
 
           ctx.fillStyle = tailGrad;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
       }
 
-      // Koi Head Jewel Glow (Shining crystal star on head)
+      // Koi Head Jewel Glow
       ctx.beginPath();
       ctx.arc(koi.x, koi.y, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
-      ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.shadowColor = 'rgba(132, 204, 22, 0.85)';
+      ctx.shadowBlur = 14;
       ctx.fill();
 
       // Subtle inner crystal core
       ctx.beginPath();
       ctx.arc(koi.x, koi.y, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(215, 235, 255, 1)';
+      ctx.fillStyle = '#84cc16';
       ctx.fill();
 
       ctx.restore();
 
-      // 3. AMBIENT LOTUS FIREFLIES
+      // 3. AMBIENT FIREFLIES
       for (const f of fireflies) {
         f.x += f.vx;
         f.y += f.vy;
@@ -409,55 +368,16 @@ export default function DuskSceneCanvas() {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
-      {/* 1. Day Plate (Dusk Lotus Pond fallback still image) */}
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#08080a]">
+      {/* Subtle modern ambient spotlight at top (0.05 opacity neon lime on obsidian) */}
       <div
-        ref={dayPlateRef}
-        className="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: `url("${DAY_PLATE_URL}")`,
-          opacity: 1,
+          background: 'radial-gradient(circle at 50% -10%, rgba(132, 204, 22, 0.05) 0%, rgba(8, 8, 10, 0) 75%)',
         }}
       />
 
-      {/* 2. Looping Dusk Lotus Pond Video Layer */}
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        crossOrigin="anonymous"
-        className="absolute inset-0 w-full h-full object-cover mix-blend-screen transition-opacity duration-700"
-        style={{
-          opacity: 0.9,
-          filter: 'contrast(1.08) saturate(1.15) brightness(0.92)',
-        }}
-        src={VIDEO_URL}
-      />
-
-      {/* 3. Deep Violet Crossfade Gradient (Middle Sections) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 70% at 50% 30%, rgba(20, 10, 55, 0.65) 0%, rgba(13, 8, 48, 0.92) 100%)',
-          opacity: 0.78,
-        }}
-      />
-
-      {/* 4. Night Plate (Dim glowing lotuses behind footer) */}
-      <div
-        ref={nightPlateRef}
-        className="absolute inset-0 bg-cover bg-center transition-opacity duration-700 mix-blend-lighten"
-        style={{
-          backgroundImage: `url("${NIGHT_PLATE_URL}")`,
-          opacity: 0,
-        }}
-      />
-
-      {/* 5. Canvas Ripple Lens & Ethereal Crystal Koi Fish Overlay */}
+      {/* Interactive Water Ripple & Crystal Koi Fish Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );

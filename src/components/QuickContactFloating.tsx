@@ -15,7 +15,7 @@ export default function QuickContactFloating() {
         {/* Currency Switcher Pill */}
         <button
           onClick={() => setCurrency(currency === 'VND' ? 'USD' : 'VND')}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#120a2e]/90 hover:bg-[#1a0e40] text-slate-300 hover:text-white text-xs font-mono border border-white/15 backdrop-blur-md shadow-lg transition-all active:scale-95"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141418]/90 hover:bg-[#1f1f24] text-slate-300 hover:text-white text-xs font-mono border border-white/15 backdrop-blur-md shadow-lg transition-all active:scale-95"
           title="Chuyển đổi tiền tệ VNĐ / USD"
         >
           <span className="w-2 h-2 rounded-full bg-[#84cc16] animate-pulse" />
@@ -26,9 +26,9 @@ export default function QuickContactFloating() {
         {/* Free Consultation Pill */}
         <button
           onClick={() => openConsultation()}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-xl shadow-indigo-600/30 border border-white/20 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#84cc16] hover:bg-[#94e016] text-slate-950 text-xs font-bold shadow-xl shadow-lime-500/20 border border-lime-400/30 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <Sparkles className="w-3.5 h-3.5 text-slate-950" />
           <span>Nhận Tư Vấn Miễn Phí</span>
         </button>
 
@@ -62,7 +62,7 @@ export default function QuickContactFloating() {
         <button
           onClick={() => setLang(lang === 'VN' ? 'EN' : 'VN')}
           title={lang === 'VN' ? 'Đổi sang Tiếng Anh' : 'Switch to Vietnamese'}
-          className="w-10 h-10 rounded-xl bg-[#140b38]/90 shadow-xl border border-white/20 flex items-center justify-center text-xs font-bold text-white hover:scale-110 active:scale-95 transition-transform overflow-hidden backdrop-blur-md"
+          className="w-10 h-10 rounded-xl bg-[#141418]/90 shadow-xl border border-white/20 flex items-center justify-center text-xs font-bold text-white hover:scale-110 active:scale-95 transition-transform overflow-hidden backdrop-blur-md"
         >
           {lang === 'VN' ? (
             <span className="text-base" role="img" aria-label="Vietnam Flag">🇻🇳</span>
@@ -106,7 +106,7 @@ export default function QuickContactFloating() {
         <a
           href="mailto:hello@pvqweb.vn"
           title="Gửi email cho pvq.web: hello@pvqweb.vn"
-          className="w-10 h-10 rounded-xl bg-[#8b5cf6] hover:bg-[#7c3aed] text-white flex items-center justify-center shadow-lg shadow-purple-500/30 hover:scale-110 active:scale-95 transition-transform"
+          className="w-10 h-10 rounded-xl bg-[#202026] hover:bg-[#2b2b34] text-white flex items-center justify-center shadow-lg border border-white/10 hover:scale-110 active:scale-95 transition-transform"
         >
           <Mail className="w-5 h-5" />
         </a>

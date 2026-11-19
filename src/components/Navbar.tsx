@@ -59,8 +59,8 @@ export default function Navbar() {
             : 'translate-y-0 opacity-100 pointer-events-auto'
         } ${
           scrolled
-            ? 'bg-[#08041a]/95 border-b border-white/10 shadow-2xl shadow-black/70 backdrop-blur-xl py-3'
-            : 'bg-[#08041a]/85 border-b border-white/5 backdrop-blur-md py-4'
+            ? 'bg-[#08080a]/95 border-b border-white/10 shadow-2xl shadow-black/80 backdrop-blur-xl py-3'
+            : 'bg-[#08080a]/85 border-b border-white/5 backdrop-blur-md py-4'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -87,7 +87,7 @@ export default function Navbar() {
             {/* Mẫu Website [Hot] - Active Pill Style */}
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-full bg-[#1b172e] border border-white/10 text-white font-semibold flex items-center gap-2 hover:border-lime-500/40 hover:bg-[#221c3b] transition-all shadow-sm"
+              className="px-3.5 py-1.5 rounded-full bg-[#141418] border border-white/10 text-white font-semibold flex items-center gap-2 hover:border-lime-500/40 hover:bg-[#1a1a20] transition-all shadow-sm"
             >
               <span>Mẫu Website</span>
               <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#84cc16] text-slate-950 uppercase tracking-wider leading-none">
@@ -173,7 +173,7 @@ export default function Navbar() {
       {/* FULLSCREEN / SIDE DRAWER MENU (MOBILE & TABLET) */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-w-md h-full bg-[#0c0728] border-l border-white/15 p-6 sm:p-8 flex flex-col justify-between shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300">
+          <div className="w-full max-w-md h-full bg-[#0d0d10] border-l border-white/10 p-6 sm:p-8 flex flex-col justify-between shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300">
             {/* Drawer Header */}
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-white/10">

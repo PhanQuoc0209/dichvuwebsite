@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className="scroll-smooth">
-      <body className="bg-[#0d0830] text-[#f4f2ff] min-h-screen selection:bg-[#6f78ff]/30 selection:text-white relative antialiased">
+      <body className="bg-[#08080a] text-white min-h-screen selection:bg-[#84cc16]/30 selection:text-white relative antialiased font-sans">
         <AppProvider>
           {/* Fixed scene background stack (dusk lotus pond canvas & ethereal koi) */}
           <DuskSceneCanvas />

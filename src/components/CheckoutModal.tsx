@@ -142,7 +142,7 @@ export default function CheckoutModal() {
             </div>
 
             {/* Promo Gifts Included */}
-            <div className="p-3.5 rounded-xl bg-purple-950/30 border border-[var(--accent-mint)]/30 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white/5 border border-lime-500/30 space-y-1.5">
               <span className="text-xs font-mono text-[var(--accent-mint)] font-semibold flex items-center gap-1.5">
                 <Gift className="w-4 h-4" /> Quà Tặng Khuyến Mãi Đính Kèm (Miễn Phí):
               </span>

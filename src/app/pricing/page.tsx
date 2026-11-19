@@ -87,7 +87,7 @@ export default function PricingPage() {
               </div>
 
               {/* Bonus Gifts */}
-              <div className="p-3 rounded-xl bg-purple-950/30 border border-[var(--accent-mint)]/30 space-y-1">
+              <div className="p-3 rounded-xl bg-white/5 border border-lime-500/30 space-y-1">
                 <span className="text-[11px] font-mono text-[var(--accent-mint)] font-semibold flex items-center gap-1.5">
                   <Gift className="w-3.5 h-3.5" /> Quà Tặng Khủng Đi Kèm:
                 </span>

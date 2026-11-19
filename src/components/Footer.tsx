@@ -262,7 +262,7 @@ export default function Footer() {
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <button
                 onClick={() => openConsultation()}
-                className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl bg-[#1e1b2e] hover:bg-[#28243d] text-white font-bold text-xs sm:text-sm flex items-center gap-4 transition-all border border-white/15 shadow-xl active:scale-95 group cursor-pointer"
+                className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl bg-[#141418] hover:bg-[#1c1c22] text-white font-bold text-xs sm:text-sm flex items-center gap-4 transition-all border border-white/15 shadow-xl active:scale-95 group cursor-pointer"
               >
                 <span>Cùng Thảo Luận Về Dự Án Của Bạn</span>
                 <span className="w-6 h-6 rounded-lg bg-[#84cc16] text-slate-950 flex items-center justify-center font-bold text-sm group-hover:translate-x-1 transition-transform">

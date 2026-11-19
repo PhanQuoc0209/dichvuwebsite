@@ -229,7 +229,7 @@ function HomeContent() {
           </div>
 
           {/* 2. STICKY FILTER BAR (Pinned beneath navbar only while browsing templates) */}
-          <div className="FilterSticky sticky top-14 sm:top-16 z-30 -mx-4 px-4 sm:-mx-8 sm:px-8 py-3 bg-[#08041a]/95 border-y border-white/10 shadow-xl shadow-black/50 transition-all">
+          <div className="FilterSticky sticky top-14 sm:top-16 z-30 -mx-4 px-4 sm:-mx-8 sm:px-8 py-3 bg-[#08080a]/95 border-y border-white/10 shadow-xl shadow-black/80 backdrop-blur-xl transition-all">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             
             {/* Mobile Filter Drawer Button */}
@@ -304,7 +304,7 @@ function HomeContent() {
 
               {/* Dropdown Menu Danh Mục */}
               {catOpen && (
-                <div className="absolute top-full left-0 mt-2 w-80 max-h-84 overflow-y-auto bg-[#140b38]/95 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/20 p-2 z-50 animate-in fade-in duration-150">
+                <div className="absolute top-full left-0 mt-2 w-80 max-h-84 overflow-y-auto bg-[#111115]/98 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/10 p-2 z-50 animate-in fade-in duration-150">
                   {CATEGORIES.map((cat) => {
                     const count = categoryCounts[cat.key] || 0;
                     const isSelected = selectedCategory === cat.key;
@@ -371,7 +371,7 @@ function HomeContent() {
 
               {/* Dropdown Menu Mức Giá */}
               {priceOpen && (
-                <div className="absolute top-full left-0 mt-2 w-80 bg-[#140b38]/95 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/20 p-4 z-50 animate-in fade-in duration-150 space-y-4">
+                <div className="absolute top-full left-0 mt-2 w-80 bg-[#111115]/98 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/10 p-4 z-50 animate-in fade-in duration-150 space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                       <span>Giá thấp nhất</span>
@@ -470,7 +470,7 @@ function HomeContent() {
 
               {/* Dropdown Menu Loại Mẫu */}
               {typeOpen && (
-                <div className="absolute top-full left-0 mt-2 w-64 bg-[#140b38]/95 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/20 p-2 z-50 animate-in fade-in duration-150">
+                <div className="absolute top-full left-0 mt-2 w-64 bg-[#111115]/98 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/10 p-2 z-50 animate-in fade-in duration-150">
                   {TEMPLATE_TYPES.map((t) => (
                     <button
                       key={t.key}
@@ -543,7 +543,7 @@ function HomeContent() {
             </button>
 
             {sortOpen && (
-              <div className="absolute top-full right-0 mt-1.5 w-52 bg-[#140b38]/95 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/20 p-1.5 z-50 animate-in fade-in duration-150">
+              <div className="absolute top-full right-0 mt-1.5 w-52 bg-[#111115]/98 backdrop-blur-2xl text-white rounded-xl shadow-2xl border border-white/10 p-1.5 z-50 animate-in fade-in duration-150">
                 {[
                   { key: 'featured', label: 'Mặc định / Nổi bật' },
                   { key: 'price-asc', label: 'Giá: Thấp đến Cao' },
@@ -578,12 +578,12 @@ function HomeContent() {
             return (
               <article
                 key={template.id}
-                className="group rounded-2xl bg-[#140b38]/85 hover:bg-[#180e44]/95 border border-white/10 hover:border-lime-400/50 shadow-xl hover:shadow-2xl hover:shadow-lime-500/10 backdrop-blur-md overflow-hidden transition-all duration-300 flex flex-col justify-between mrweb-card"
+                className="group rounded-2xl bg-[#0e0e12] hover:bg-[#14141a] border border-white/10 hover:border-[#84cc16]/50 shadow-xl hover:shadow-2xl hover:shadow-lime-500/10 backdrop-blur-md overflow-hidden transition-all duration-300 flex flex-col justify-between mrweb-card"
               >
                 {/* TOP: MACOS BROWSER WINDOW MOCKUP */}
                 <div>
                   {/* macOS Browser bar (sBar) */}
-                  <div className="bg-[#120826] px-3.5 py-2 flex items-center justify-between border-b border-white/10">
+                  <div className="bg-[#0a0a0d] px-3.5 py-2 flex items-center justify-between border-b border-white/10">
                     {/* 3 dots */}
                     <div className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
@@ -768,7 +768,7 @@ function HomeContent() {
               ].map((b, i) => (
                 <ScrollReveal key={i} direction="up" distance={35} delay={i * 80}>
                   <li
-                    className="p-5 rounded-2xl bg-[#120d2c]/85 border border-white/10 hover:border-lime-400/40 backdrop-blur-md transition-all space-y-3 group h-full shadow-lg hover:shadow-lime-500/5 hover:-translate-y-1 duration-300"
+                    className="p-5 rounded-2xl bg-[#0e0e12] border border-white/10 hover:border-lime-400/40 backdrop-blur-md transition-all space-y-3 group h-full shadow-lg hover:shadow-lime-500/5 hover:-translate-y-1 duration-300"
                   >
                     <div className="w-10 h-10 rounded-xl bg-lime-500/10 border border-lime-500/20 text-[#84cc16] flex items-center justify-center font-bold group-hover:scale-110 group-hover:bg-[#84cc16] group-hover:text-slate-950 transition-all">
                       <b.icon className="w-5 h-5" />
@@ -833,7 +833,7 @@ function HomeContent() {
             ].map((p, i) => (
               <ScrollReveal key={i} direction="up" distance={32} delay={i * 90}>
                 <li
-                  className="p-6 rounded-2xl bg-[#140b38]/70 border border-white/10 hover:border-lime-400/40 backdrop-blur-md relative overflow-hidden space-y-4 group transition-all h-full"
+                  className="p-6 rounded-2xl bg-[#0e0e12] border border-white/10 hover:border-lime-400/40 backdrop-blur-md relative overflow-hidden space-y-4 group transition-all h-full"
                 >
                   {/* Step number & progress dots */}
                   <div className="flex items-center justify-between">
@@ -916,7 +916,7 @@ function HomeContent() {
                 return (
                   <ScrollReveal key={idx} direction="up" distance={24} delay={idx * 60}>
                     <div
-                      className="rounded-xl border border-white/10 bg-[#140b38]/70 backdrop-blur-md overflow-hidden transition-all"
+                      className="rounded-xl border border-white/10 bg-[#0e0e12] backdrop-blur-md overflow-hidden transition-all"
                     >
                       <button
                         onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
@@ -950,7 +950,7 @@ function HomeContent() {
       {/* Mobile Filter Drawer */}
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm lg:hidden animate-in fade-in duration-200">
-          <div className="w-full max-w-xs bg-[#140b38] h-full p-6 overflow-y-auto space-y-6 shadow-2xl border-l border-white/10 animate-in slide-in-from-right duration-200">
+          <div className="w-full max-w-xs bg-[#0d0d10] h-full p-6 overflow-y-auto space-y-6 shadow-2xl border-l border-white/10 animate-in slide-in-from-right duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <h3 className="text-base font-bold text-white">Bộ lọc tìm kiếm</h3>
               <button
