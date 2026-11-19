@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { 
@@ -10,36 +10,47 @@ import PvqLogo from '@/components/PvqLogo';
 
 export default function Navbar() {
   const { currentUser, switchRole, currency, setCurrency, openConsultation } = useApp();
-  const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrolledRef = useRef(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setMounted(true), 50);
+    let ticking = false;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const isOver = window.scrollY > 40;
+          if (isOver !== scrolledRef.current) {
+            scrolledRef.current = isOver;
+            setScrolled(isOver);
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('scroll', handleScroll);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <>
+      {/* 
+        TOP FIXED NAVBAR: 
+        Always visible at z-50, solid dark translucent background, 
+        ensuring content never shows awkwardly through and never glitches on fast scroll.
+      */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-out ${
-          mounted ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
-        } ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
           scrolled
-            ? 'bg-[#08041a]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-purple-950/40 py-2.5 sm:py-3'
-            : 'bg-[#08041a]/90 backdrop-blur-md border-b border-white/10 py-3.5 sm:py-4'
+            ? 'bg-[#08041a]/98 border-b border-white/15 shadow-2xl shadow-black/60 py-2.5 sm:py-3'
+            : 'bg-[#08041a]/90 border-b border-white/10 py-3 sm:py-4'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-6">
-          {/* 1. LEFT: PVQ.WEB LOGO + SCROLL REVEAL "MẪU WEBSITE" (FROM VIDEO 1) */}
+          {/* 1. LEFT: PVQ.WEB LOGO + SCROLL REVEAL "MẪU WEBSITE" */}
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -49,7 +60,7 @@ export default function Navbar() {
               <PvqLogo className="w-9 h-9" textSize="text-xl sm:text-2xl" />
             </Link>
 
-            {/* Morph title into navbar (Appears smoothly when scrolling down) */}
+            {/* Title Morph (Appears smoothly when scrolling down) */}
             <div
               className={`hidden sm:flex items-center gap-2.5 transition-all duration-300 ${
                 scrolled
@@ -65,9 +76,9 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* 2. CENTER: HOTLINE & TALK TO US (EXACT MATCH TO VIDEO 1 & MRWEB) */}
+          {/* 2. CENTER: HOTLINE & TALK TO US */}
           <div className="hidden md:flex items-center gap-8 lg:gap-12">
-            {/* Hotline - Updated to 0397475887 */}
+            {/* Hotline 0397475887 */}
             <div className="flex flex-col text-left">
               <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Hotline
@@ -95,7 +106,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* 3. RIGHT: FREE CONSULTATION BUTTON + HAMBURGER (2 HORIZONTAL BARS) */}
+          {/* 3. RIGHT: FREE CONSULTATION BUTTON + HAMBURGER */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => openConsultation()}
@@ -105,7 +116,7 @@ export default function Navbar() {
               <span>Tư Vấn Miễn Phí</span>
             </button>
 
-            {/* 2-bar hamburger icon (matching mrweb Video 1) */}
+            {/* 2-bar hamburger button */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation menu"
@@ -198,7 +209,7 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* Direct Contacts - Updated to 0397475887 */}
+              {/* Direct Contacts */}
               <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2.5 text-xs">
                 <a
                   href="tel:0397475887"

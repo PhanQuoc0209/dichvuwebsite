@@ -73,12 +73,7 @@ function HomeContent() {
   const [selectedType, setSelectedType] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('featured');
 
-  // Sticky Bar State & Scroll Tracking
-  const [isStuck, setIsStuck] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
-  const stickyRef = useRef<HTMLDivElement>(null);
-
-  // Dropdown toggles
+  // Dropdown toggles & UI states
   const [catOpen, setCatOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
@@ -87,14 +82,26 @@ function HomeContent() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [visibleCount, setVisibleCount] = useState<number>(12);
 
-  // Scroll detection for sticky bar & hero morph
+  // Direct DOM ref for zero-lag title morph without React re-renders
+  const heroTitleRef = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setScrollY(currentScrollY);
-      if (!stickyRef.current) return;
-      const rect = stickyRef.current.getBoundingClientRect();
-      setIsStuck(rect.top <= 75);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          if (heroTitleRef.current) {
+            const opacity = Math.max(0, 1 - y / 90);
+            const translateY = Math.min(y * 0.4, 32);
+            const scale = Math.max(0.88, 1 - y * 0.0014);
+            heroTitleRef.current.style.opacity = String(opacity);
+            heroTitleRef.current.style.transform = `translate3d(0, -${translateY}px, 0) scale(${scale})`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -203,29 +210,26 @@ function HomeContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-4 sm:pt-6">
         
         {/* ========================================================
-            1. SECTION: THEME CAT HERO (MẪU WEBSITE & CHỌN THEO TIÊU CHÍ)
+            TEMPLATE CATALOG SCOPE (Filter Bar is sticky ONLY within this section,
+            preventing any overlap on Benefits, Process, or FAQs as shown in the video bug)
             ======================================================== */}
-        <section className="space-y-1">
-          <h1 
-            className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight font-sans transition-all duration-150"
-            style={{
-              opacity: Math.max(0, 1 - scrollY / 90),
-              transform: `translate3d(0, -${Math.min(scrollY * 0.4, 32)}px, 0) scale(${Math.max(0.88, 1 - scrollY * 0.0014)})`,
-              transformOrigin: 'left top',
-            }}
-          >
-            Mẫu Website
-          </h1>
-          <p className="text-sm sm:text-base font-bold text-slate-300 pt-3">
-            Chọn theo tiêu chí
-          </p>
-        </section>
+        <section className="space-y-8 relative">
+          {/* 1. THEME CAT HERO (MẪU WEBSITE & CHỌN THEO TIÊU CHÍ) */}
+          <div className="space-y-1">
+            <h1 
+              ref={heroTitleRef}
+              className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight font-sans transition-transform duration-75 origin-top-left"
+            >
+              Mẫu Website
+            </h1>
+            <p className="text-sm sm:text-base font-bold text-slate-300 pt-3">
+              Chọn theo tiêu chí
+            </p>
+          </div>
 
-        {/* ========================================================
-            2. SECTION: STICKY FILTER BAR (THEMECATFILTER / FILTERSTICKY)
-            ======================================================== */}
-        <div ref={stickyRef} className={`FilterSticky transition-all duration-300 z-30 ${isStuck ? 'sticky top-16 sm:top-20 -mx-4 px-4 sm:-mx-8 sm:px-8 py-3 bg-[#0d0830]/90 backdrop-blur-xl border-y border-white/10 shadow-2xl shadow-purple-950/50' : ''}`}>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {/* 2. STICKY FILTER BAR (Pinned beneath navbar only while browsing templates) */}
+          <div className="FilterSticky sticky top-14 sm:top-16 z-30 -mx-4 px-4 sm:-mx-8 sm:px-8 py-3 bg-[#08041a]/95 border-y border-white/10 shadow-xl shadow-black/50 transition-all">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             
             {/* Mobile Filter Drawer Button */}
             <button
