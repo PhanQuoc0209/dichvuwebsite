@@ -108,14 +108,14 @@ export default function ConsultationModal() {
             <span className="text-xs text-slate-400 font-medium block">Cần tư vấn ngay?</span>
             <div className="grid grid-cols-2 gap-2">
               <a
-                href="tel:0981427229"
+                href="tel:0397475887"
                 className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-lime-400" />
-                <span>0981.427.229</span>
+                <span>0397.475.887</span>
               </a>
               <a
-                href="https://zalo.me/0981427229"
+                href="https://zalo.me/0397475887"
                 target="_blank"
                 rel="noreferrer"
                 className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"

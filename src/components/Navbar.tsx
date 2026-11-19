@@ -2,14 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { 
   Phone, Mail, MessageCircle, ChevronRight, X, Sparkles, Shield
 } from 'lucide-react';
+import PvqLogo from '@/components/PvqLogo';
 
 export default function Navbar() {
-  const pathname = usePathname();
   const { currentUser, switchRole, currency, setCurrency, openConsultation } = useApp();
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -18,9 +17,10 @@ export default function Navbar() {
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 50);
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => {
       clearTimeout(t);
       window.removeEventListener('scroll', handleScroll);
@@ -34,92 +34,91 @@ export default function Navbar() {
           mounted ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
         } ${
           scrolled
-            ? 'bg-[#0b0622]/90 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-purple-950/30 py-3'
-            : 'bg-[#08041a]/95 backdrop-blur-md border-b border-white/10 py-3.5 sm:py-4'
+            ? 'bg-[#08041a]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-purple-950/40 py-2.5 sm:py-3'
+            : 'bg-[#08041a]/90 backdrop-blur-md border-b border-white/10 py-3.5 sm:py-4'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
-          {/* 1. LEFT: PVQ.WEB LOGO */}
-          <Link
-            href="/"
-            className="flex items-center gap-3 group focus:outline-none"
-          >
-            {/* Geometric Ribbon W / P Icon */}
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 via-indigo-600 to-emerald-400 p-[1.5px] shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-[#0d0728] rounded-[10px] flex items-center justify-center">
-                <svg
-                  className="w-5 h-5 text-white"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M4 8l4 8 4-8 4 8 4-8" />
-                </svg>
-              </div>
-            </div>
-            <div className="flex items-baseline tracking-tight">
-              <span className="text-xl sm:text-2xl font-black text-white font-sans tracking-tight">pvq</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16] mx-0.5 inline-block" />
-              <span className="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-sans">web</span>
-            </div>
-          </Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-6">
+          {/* 1. LEFT: PVQ.WEB LOGO + SCROLL REVEAL "MẪU WEBSITE" (FROM VIDEO 1) */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-3 group focus:outline-none"
+              title="pvq.web — Trang chủ"
+            >
+              <PvqLogo className="w-9 h-9" textSize="text-xl sm:text-2xl" />
+            </Link>
 
-          {/* 2. CENTER: HOTLINE & TALK TO US */}
+            {/* Morph title into navbar (Appears smoothly when scrolling down) */}
+            <div
+              className={`hidden sm:flex items-center gap-2.5 transition-all duration-300 ${
+                scrolled
+                  ? 'opacity-100 translate-x-0 pointer-events-auto'
+                  : 'opacity-0 -translate-x-3 pointer-events-none'
+              }`}
+            >
+              <span className="h-4 w-[1px] bg-white/20" />
+              <span className="text-sm font-bold text-white tracking-tight flex items-center gap-1.5">
+                <span>Mẫu Website</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16] animate-pulse" />
+              </span>
+            </div>
+          </div>
+
+          {/* 2. CENTER: HOTLINE & TALK TO US (EXACT MATCH TO VIDEO 1 & MRWEB) */}
           <div className="hidden md:flex items-center gap-8 lg:gap-12">
-            {/* Hotline */}
+            {/* Hotline - Updated to 0397475887 */}
             <div className="flex flex-col text-left">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Hotline
               </span>
               <a
-                href="tel:0981427229"
-                className="text-sm font-bold text-white hover:text-lime-400 transition-colors tracking-wide flex items-center gap-1.5"
+                href="tel:0397475887"
+                className="text-xs sm:text-sm font-bold text-white hover:text-lime-400 transition-colors tracking-wide flex items-center gap-1.5"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>0981.427.229</span>
+                <span className="w-2 h-2 rounded-full bg-[#84cc16] animate-pulse" />
+                <span>0397.475.887</span>
               </a>
             </div>
 
             {/* Talk to us */}
             <div className="flex flex-col text-left">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Talk to us
               </span>
               <a
                 href="mailto:hello@pvqweb.vn"
-                className="text-sm font-bold text-white hover:text-lime-400 transition-colors tracking-wide"
+                className="text-xs sm:text-sm font-bold text-white hover:text-lime-400 transition-colors tracking-wide"
               >
                 hello@pvqweb.vn
               </a>
             </div>
           </div>
 
-          {/* 3. RIGHT: HAMBURGER BUTTON (2 WHITE BARS) */}
-          <div className="flex items-center gap-3">
+          {/* 3. RIGHT: FREE CONSULTATION BUTTON + HAMBURGER (2 HORIZONTAL BARS) */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => openConsultation()}
-              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs transition-all shadow-md shadow-lime-500/20 active:scale-95"
+              className="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs transition-all shadow-md shadow-lime-500/25 active:scale-95"
             >
               <Sparkles className="w-3.5 h-3.5 text-slate-950" />
               <span>Tư Vấn Miễn Phí</span>
             </button>
 
+            {/* 2-bar hamburger icon (matching mrweb Video 1) */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation menu"
-              className="flex flex-col justify-center items-center w-11 h-11 p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all group focus:outline-none"
+              className="flex flex-col justify-center items-center w-10 h-10 sm:w-11 sm:h-11 p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all group focus:outline-none"
             >
               <span
-                className={`w-6 h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  menuOpen ? 'rotate-45 translate-y-[3.5px]' : 'mb-1'
+                className={`w-5 sm:w-6 h-0.5 bg-white rounded-full transition-all duration-300 ${
+                  menuOpen ? 'rotate-45 translate-y-[3px]' : 'mb-1'
                 }`}
               />
               <span
-                className={`w-6 h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  menuOpen ? '-rotate-45 -translate-y-[3.5px]' : ''
+                className={`w-5 sm:w-6 h-0.5 bg-white rounded-full transition-all duration-300 ${
+                  menuOpen ? '-rotate-45 -translate-y-[3px]' : ''
                 }`}
               />
             </button>
@@ -134,11 +133,7 @@ export default function Navbar() {
             {/* Drawer Header */}
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-white/10">
-                <div className="flex items-baseline">
-                  <span className="text-2xl font-black text-white">pvq</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16] mx-0.5 inline-block" />
-                  <span className="text-2xl font-extrabold text-white">web</span>
-                </div>
+                <PvqLogo className="w-9 h-9" textSize="text-2xl" />
                 <button
                   onClick={() => setMenuOpen(false)}
                   className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
@@ -203,14 +198,14 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* Direct Contacts */}
+              {/* Direct Contacts - Updated to 0397475887 */}
               <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2.5 text-xs">
                 <a
-                  href="tel:0981427229"
+                  href="tel:0397475887"
                   className="flex items-center gap-3 text-slate-200 hover:text-lime-400 transition-colors"
                 >
                   <Phone className="w-4 h-4 text-lime-400" />
-                  <span className="font-bold">Hotline: 0981.427.229</span>
+                  <span className="font-bold">Hotline: 0397.475.887</span>
                 </a>
                 <a
                   href="mailto:hello@pvqweb.vn"
@@ -220,13 +215,13 @@ export default function Navbar() {
                   <span>Email: hello@pvqweb.vn</span>
                 </a>
                 <a
-                  href="https://zalo.me/0981427229"
+                  href="https://zalo.me/0397475887"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-3 text-slate-200 hover:text-lime-400 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-lime-400" />
-                  <span>Chat Zalo tư vấn 24/7</span>
+                  <span>Chat Zalo tư vấn 24/7 (0397475887)</span>
                 </a>
               </div>
 
