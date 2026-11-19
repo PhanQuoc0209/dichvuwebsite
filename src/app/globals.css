@@ -312,10 +312,12 @@ body {
   object-fit: cover;
   object-position: top;
   transition: transform 6s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
+  image-rendering: auto;
+  transform: translateZ(0);
 }
 
 .group:hover .mockup-screen-img {
+  will-change: transform;
   transform: translateY(calc(-100% + 240px));
 }
 

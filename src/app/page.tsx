@@ -8,7 +8,8 @@ import {
   Sparkles, Tag, ChevronDown, ArrowUpDown, Eye, 
   Lock, Check, ArrowRight, RotateCcw, ShieldCheck, 
   Zap, Clock, Phone, Gift, HelpCircle, CheckCircle2, 
-  Smartphone, ShoppingBag, Search, Star, Filter, X
+  Smartphone, ShoppingBag, Search, Star, Filter, X,
+  SlidersHorizontal
 } from 'lucide-react';
 import MiniLiveWebScreen from '@/components/MiniLiveWebScreen';
 import ScrollReveal from '@/components/ScrollReveal';
@@ -571,7 +572,7 @@ function HomeContent() {
 
         {/* 4. GRID OF WEBSITE CARDS (3 COLUMNS CLONED FROM MRWEB) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-          {filteredTemplates.slice(0, visibleCount).map((template) => {
+          {filteredTemplates.slice(0, visibleCount).map((template, cardIdx) => {
             const is3D = ['maison-vell', 'offcut', 'offcut-atelier', 'virtual-fit', 'spin-product', 'try-the-look', 'novu-london'].includes(template.demoType);
 
             return (
@@ -617,12 +618,14 @@ function HomeContent() {
                         </div>
                       </div>
                     ) : (
-                      /* Smooth Hover Scroll Image Mockup */
+                      /* Smooth Hover Scroll Image Mockup - Eager loading for top rows prevents blur */
                       <img
                         src={template.previewImage}
                         alt={template.name}
                         className="mockup-screen-img"
-                        loading="lazy"
+                        loading={cardIdx < 6 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={cardIdx < 3 ? 'high' : 'auto'}
                       />
                     )}
 
@@ -717,78 +720,79 @@ function HomeContent() {
       </section>
 
         {/* ========================================================
-            5. SECTION: BENEFITS (VÌ SAO CHỌN MRWEB / PVQ.WEB)
+            5. SECTION: BENEFITS (EXACT MATCH TO ẢNH 5 - MRWEB)
             ======================================================== */}
-        <section className="pt-16 sm:pt-24 border-t border-white/10">
-          <ScrollReveal direction="up" distance={28}>
-            <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-              <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-lime-500/20 text-lime-400 border border-lime-500/30 uppercase tracking-wider">
-                Vì Sao Chọn pvq.web
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <section id="benefits" className="pt-16 sm:pt-24 border-t border-white/10">
+          <div className="max-w-7xl mx-auto space-y-10">
+            {/* Header: Left badge + Center Title */}
+            <ScrollReveal direction="up" distance={30}>
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded bg-[#84cc16] inline-block shadow-sm shadow-lime-500/50" />
+                  <span className="text-sm font-bold text-white tracking-wide">Vì Sao Chọn pvq.web</span>
+                </div>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight text-center mt-4 sm:mt-2">
                 Lợi Ích Khi Chọn Giao Diện pvq.web
               </h2>
-              <p className="text-sm text-slate-300">
-                Giải pháp toàn diện giúp doanh nghiệp sở hữu website đẳng cấp, chuẩn SEO và lên sóng nhanh nhất.
-              </p>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
 
-          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0 m-0">
-            {[
-              {
-                icon: Clock,
-                title: 'Ra mắt nhanh',
-                desc: 'Chọn mẫu có sẵn, website lên sóng chỉ trong vài ngày (24 giờ làm việc).'
-              },
-              {
-                icon: Zap,
-                title: 'Chuẩn SEO sẵn',
-                desc: 'Tiêu đề, sitemap, URL thân thiện được cấu hình sẵn, dễ lên top Google.'
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Bảo mật HTTPS',
-                desc: 'Chứng chỉ SSL Let\'s Encrypt, sao lưu dữ liệu định kỳ, an tâm vận hành.'
-              },
-              {
-                icon: ShoppingBag,
-                title: 'Tự quản trị dễ dàng',
-                desc: 'Tự thêm bài, đổi ảnh, cập nhật giá và đơn hàng, không cần biết code.'
-              },
-              {
-                icon: Smartphone,
-                title: 'Đẹp trên mọi thiết bị',
-                desc: 'Tự động co giãn mượt mà trên điện thoại, máy tính bảng và màn hình lớn.'
-              },
-              {
-                icon: Gift,
-                title: 'Hỗ trợ kỹ thuật',
-                desc: 'Bảo hành kỹ thuật trọn đời, hỗ trợ 24/7 qua Zalo và Hotline.'
-              },
-            ].map((b, i) => (
-              <ScrollReveal key={i} direction="up" distance={30} delay={i * 90}>
-                <li
-                  className="p-6 rounded-2xl bg-[#140b38]/70 border border-white/10 hover:border-lime-400/50 hover:bg-[#180e44]/80 backdrop-blur-md transition-all space-y-3 group h-full"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-lime-500/20 text-lime-400 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
-                    <b.icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-base font-bold text-white group-hover:text-lime-300 transition-colors">{b.title}</h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">{b.desc}</p>
-                </li>
-              </ScrollReveal>
-            ))}
-          </ul>
+            {/* 5 Cards Row (Exact match to Ảnh 5) */}
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 list-none p-0 m-0">
+              {[
+                {
+                  icon: Zap,
+                  title: 'Ra mắt nhanh',
+                  desc: 'Chọn mẫu có sẵn, website lên sóng chỉ trong vài ngày'
+                },
+                {
+                  icon: Search,
+                  title: 'Chuẩn SEO sẵn',
+                  desc: 'Tiêu đề, sitemap, URL thân thiện được cấu hình sẵn, dễ lên top Google'
+                },
+                {
+                  icon: ShieldCheck,
+                  title: 'Bảo mật HTTPS',
+                  desc: 'Chứng chỉ SSL, sao lưu dữ liệu định kỳ, an tâm vận hành'
+                },
+                {
+                  icon: SlidersHorizontal,
+                  title: 'Tự quản trị dễ dàng',
+                  desc: 'Tự thêm bài, đổi ảnh, cập nhật giá, không cần biết code'
+                },
+                {
+                  icon: Sparkles,
+                  title: 'Đẹp trên mọi thiết bị',
+                  desc: 'Thiết kế hiện đại, hiển thị mượt trên máy tính, tablet và điện thoại'
+                },
+              ].map((b, i) => (
+                <ScrollReveal key={i} direction="up" distance={35} delay={i * 80}>
+                  <li
+                    className="p-5 rounded-2xl bg-[#120d2c]/85 border border-white/10 hover:border-lime-400/40 backdrop-blur-md transition-all space-y-3 group h-full shadow-lg hover:shadow-lime-500/5 hover:-translate-y-1 duration-300"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-lime-500/10 border border-lime-500/20 text-[#84cc16] flex items-center justify-center font-bold group-hover:scale-110 group-hover:bg-[#84cc16] group-hover:text-slate-950 transition-all">
+                      <b.icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base font-bold text-white group-hover:text-lime-300 transition-colors tracking-tight">
+                      {b.title}
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {b.desc}
+                    </p>
+                  </li>
+                </ScrollReveal>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* ========================================================
-            6. SECTION: PROCESS (QUY TRÌNH TRIỂN KHAI 4 BƯỚC)
+            6. SECTION: PROCESS (QUY TRÌNH TRIỂN KHAI 4 BƯỚC - ẢNH 6)
             ======================================================== */}
         <section className="pt-16 sm:pt-20">
-          <ScrollReveal direction="up" distance={28}>
+          <ScrollReveal direction="up" distance={30}>
             <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-              <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15 uppercase tracking-wider">
+              <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15 uppercase tracking-wider inline-block">
                 Quy Trình
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -827,7 +831,7 @@ function HomeContent() {
                 desc: 'Nhận website hoàn chỉnh, hướng dẫn quản trị và kích hoạt bảo hành trọn đời.'
               },
             ].map((p, i) => (
-              <ScrollReveal key={i} direction="up" distance={30} delay={i * 110}>
+              <ScrollReveal key={i} direction="up" distance={32} delay={i * 90}>
                 <li
                   className="p-6 rounded-2xl bg-[#140b38]/70 border border-white/10 hover:border-lime-400/40 backdrop-blur-md relative overflow-hidden space-y-4 group transition-all h-full"
                 >
@@ -859,13 +863,13 @@ function HomeContent() {
         </section>
 
         {/* ========================================================
-            7. SECTION: FAQS (CÂU HỎI THƯỜNG GẶP - ACCORDION 2 CỘT)
+            7. SECTION: FAQS (CÂU HỎI THƯỜNG GẶP - ẢNH 6)
             ======================================================== */}
         <section className="pt-16 sm:pt-20 border-t border-white/10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             
             {/* Left Column: Heading & Hotline call */}
-            <ScrollReveal direction="up" distance={28} className="lg:col-span-5 space-y-4">
+            <ScrollReveal direction="up" distance={30} className="lg:col-span-5 space-y-4">
               <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15 uppercase tracking-wider inline-block">
                 Hỏi Đáp
               </span>
@@ -910,7 +914,7 @@ function HomeContent() {
               ].map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
-                  <ScrollReveal key={idx} direction="up" distance={20} delay={idx * 70}>
+                  <ScrollReveal key={idx} direction="up" distance={24} delay={idx * 60}>
                     <div
                       className="rounded-xl border border-white/10 bg-[#140b38]/70 backdrop-blur-md overflow-hidden transition-all"
                     >
@@ -942,35 +946,50 @@ function HomeContent() {
         </section>
 
         {/* ========================================================
-            8. SECTION: CTA BANNER (CHƯA TÌM THẤY MẪU ƯNG Ý?)
+            8. SECTION: CTA BANNER (EXACT MATCH TO ẢNH 9 - MRWEB)
             ======================================================== */}
         <section className="pt-14 sm:pt-20 pb-8">
-          <ScrollReveal direction="up" distance={32}>
-            <div className="rounded-3xl bg-gradient-to-r from-purple-950/80 via-indigo-950/80 to-[#140b38]/90 border border-white/15 p-8 sm:p-14 text-center relative overflow-hidden backdrop-blur-xl shadow-2xl">
-              {/* Background radial glow */}
-              <div className="absolute right-0 top-0 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl pointer-events-none" />
+          <ScrollReveal direction="up" distance={35}>
+            <div className="rounded-3xl bg-[#0c0822]/90 border border-white/10 p-8 sm:p-14 lg:p-16 relative overflow-hidden backdrop-blur-xl shadow-2xl">
+              {/* Subtle ambient green radial glow on right side (matching Ảnh 9) */}
+              <div 
+                className="absolute right-0 top-0 bottom-0 w-2/3 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(ellipse at 85% 50%, rgba(132, 204, 22, 0.15) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 70%)'
+                }}
+              />
 
-              <div className="max-w-3xl mx-auto space-y-4 relative z-10">
-                <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15 uppercase tracking-wider inline-block">
-                  Thiết Kế Riêng
-                </span>
+              <div className="max-w-3xl space-y-4 relative z-10 text-left">
+                {/* Left indicator: green square + Thiết Kế Riêng */}
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="w-3.5 h-3.5 rounded bg-[#84cc16] inline-block shadow-sm shadow-lime-500/50" />
+                  <span className="text-sm font-bold text-white tracking-wide">Thiết Kế Riêng</span>
+                </div>
+
+                {/* Main Heading with green "Ưng Ý?" */}
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-                  Chưa Tìm Thấy Mẫu <span className="text-[#84cc16]">Ưng Ý</span>?
+                  Chưa Tìm Thấy Mẫu <span className="text-[#84cc16]">Ưng Ý?</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl mx-auto">
+
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
                   pvq.web thiết kế giao diện độc quyền theo đúng nhận diện thương hiệu và mục tiêu kinh doanh của bạn.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+
+                {/* Buttons row matching Ảnh 9 */}
+                <div className="flex flex-wrap items-center gap-4 pt-4">
                   <button
                     onClick={() => openConsultation()}
-                    className="px-6 py-3.5 rounded-xl bg-[#84cc16] hover:bg-[#94e016] text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-lg shadow-lime-500/25 active:scale-95"
+                    className="px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl bg-[#2a273c] hover:bg-[#35314d] text-white font-bold text-xs sm:text-sm flex items-center gap-4 transition-all border border-white/10 shadow-xl active:scale-95 group"
                   >
                     <span>Cùng Thảo Luận Về Dự Án Của Bạn</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="w-6 h-6 rounded-lg bg-[#84cc16] text-slate-950 flex items-center justify-center font-bold text-sm group-hover:translate-x-1 transition-transform">
+                      →
+                    </span>
                   </button>
+
                   <a
                     href="tel:0397475887"
-                    className="px-6 py-3.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white font-bold text-xs sm:text-sm transition-all"
+                    className="px-5 py-3.5 text-slate-400 hover:text-white font-medium text-xs sm:text-sm transition-colors"
                   >
                     Gọi 0397475887
                   </a>

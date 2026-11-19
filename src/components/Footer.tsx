@@ -2,174 +2,151 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Phone, Mail, ShieldCheck, Sparkles, MessageCircle } from 'lucide-react';
-import PvqLogo from '@/components/PvqLogo';
 import ScrollReveal from '@/components/ScrollReveal';
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#08041a]/95 backdrop-blur-2xl text-slate-300 pt-16 pb-12 select-none overflow-hidden">
+    <footer className="relative z-10 border-t border-white/10 bg-[#08041a] text-slate-300 pt-16 sm:pt-20 pb-12 select-none overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Main Grid */}
-        <ScrollReveal direction="up" distance={24}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
-            {/* Brand Column */}
-            <div className="lg:col-span-2 space-y-4">
-              <Link href="/" className="inline-block focus:outline-none">
-                <PvqLogo className="w-10 h-10" textSize="text-2xl" />
-              </Link>
-              
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
-                Nền tảng kho mẫu website chất lượng cao, tối ưu chuẩn SEO Google, tương thích 100% mobile và tích hợp thanh toán VietQR tự động. Bàn giao nhanh chóng trong 24 giờ.
-              </p>
-
-              <div className="space-y-2.5 text-xs text-slate-300 pt-2 font-medium">
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-[#84cc16]" />
-                  <a href="tel:0397475887" className="text-white font-bold hover:text-lime-400 transition-colors">
-                    Hotline: 0397.475.887
-                  </a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MessageCircle className="w-3.5 h-3.5 text-blue-400" />
-                  <a
-                    href="https://zalo.me/0397475887"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-slate-200 hover:text-lime-400 transition-colors"
-                  >
-                    Zalo tư vấn: 0397.475.887
-                  </a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-indigo-400" />
-                  <a href="mailto:hello@pvqweb.vn" className="hover:text-lime-400 transition-colors">
-                    Email: hello@pvqweb.vn
-                  </a>
-                </div>
+        {/* TOP ROW: 3 MAIN COLUMNS (EXACT MATCH TO ẢNH 10 - MRWEB FOOTER) */}
+        <ScrollReveal direction="up" distance={30}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 pb-12 border-b border-white/10">
+            
+            {/* Column 1: Company Name & Headquarters */}
+            <div className="space-y-3">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                Công Ty TNHH Hệ Thống Thông Tin pvq.web
+              </h3>
+              <div className="space-y-1 text-xs sm:text-sm text-slate-400">
+                <span className="block text-slate-500 font-medium">Trụ sở</span>
+                <p className="text-slate-300 font-normal leading-relaxed">
+                  108 Trần Đình Xu, Cầu Ông Lãnh, Hồ Chí Minh
+                </p>
               </div>
             </div>
 
-            {/* Links Column 1: Mẫu website */}
-            <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
-                Mẫu Website Hot
-              </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm">
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Wolf Terra — Gốm Sứ
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Wolf PC — Gaming Gear
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Maison Vell — 3D Runway
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Offcut Streetwear 3D
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Novu® London 3D Orbit
-                  </Link>
-                </li>
-              </ul>
+            {/* Column 2: Trò Chuyện Với Chúng Tôi */}
+            <div className="space-y-3">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                Trò Chuyện Với Chúng Tôi
+              </h3>
+              <div className="space-y-1.5 text-xs sm:text-sm">
+                <a
+                  href="mailto:hello@pvqweb.vn"
+                  className="text-slate-300 hover:text-white transition-colors block font-medium"
+                >
+                  hello@pvqweb.vn
+                </a>
+                <p className="text-slate-300 font-semibold tracking-wide">
+                  0397.475.887 &nbsp;•&nbsp; 0397.475.887
+                </p>
+              </div>
             </div>
 
-            {/* Links Column 2: Dịch vụ */}
-            <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
-                Dịch Vụ pvq.web
-              </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm">
-                <li>
-                  <Link href="/services" className="text-slate-300 hover:text-white transition-colors">
-                    Thiết Kế Web Theo Yêu Cầu
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="text-slate-300 hover:text-white transition-colors">
-                    Bảng Giá Trọn Gói
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/custom-design" className="text-slate-300 hover:text-white transition-colors">
-                    May Đo Phần Mềm & App
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="text-slate-300 hover:text-white transition-colors">
-                    Về pvq.web Studio
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="text-slate-300 hover:text-white transition-colors">
-                    Liên Hệ & Hỗ Trợ
-                  </Link>
-                </li>
-              </ul>
+            {/* Column 3: Kết Nối Với Chúng Tôi (2 sub-columns) */}
+            <div className="space-y-3">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                Kết Nối Với Chúng Tôi
+              </h3>
+              <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm">
+                <ul className="space-y-2 list-none p-0 m-0">
+                  <li>
+                    <a
+                      href="https://facebook.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-300 hover:text-white transition-colors"
+                    >
+                      Facebook
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://instagram.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-300 hover:text-white transition-colors"
+                    >
+                      Instagram
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://m.me/0397475887"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-300 hover:text-white transition-colors"
+                    >
+                      Messenger
+                    </a>
+                  </li>
+                </ul>
+
+                <ul className="space-y-2 list-none p-0 m-0">
+                  <li>
+                    <a
+                      href="https://zalo.me/0397475887"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-300 hover:text-white transition-colors"
+                    >
+                      Zalo
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://youtube.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-300 hover:text-white transition-colors"
+                    >
+                      YouTube
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            {/* Links Column 3: Cam kết */}
-            <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
-                Cam Kết & Bảo Hành
-              </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
-                <li className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#84cc16] shrink-0" />
-                  <span>Bảo hành kỹ thuật trọn đời</span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                  <span>Bàn giao trong 24 giờ</span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16]" />
-                  <span>Tặng Hosting SSD NVMe</span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16]" />
-                  <span>Tặng tên miền .COM quốc tế</span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#84cc16]" />
-                  <a href="https://zalo.me/0397475887" className="hover:text-lime-300 transition-colors">
-                    Hỗ trợ 24/7 qua Zalo (0397475887)
-                  </a>
-                </li>
-              </ul>
-            </div>
           </div>
         </ScrollReveal>
 
-        {/* Bottom copyright & links */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© 2026 pvq.web. Tất cả quyền được bảo lưu. Hotline: 0397.475.887</p>
-          <div className="flex items-center gap-6">
-            <Link href="/" className="hover:text-white transition-colors">Chính sách bảo mật</Link>
-            <Link href="/" className="hover:text-white transition-colors">Điều khoản dịch vụ</Link>
-            <Link href="/dashboard" className="hover:text-white transition-colors">Cổng khách hàng</Link>
+        {/* ========================================================
+            MIDDLE ROW: GIGANTIC SOLID WHITE TYPOGRAPHY (EXACT MATCH TO ẢNH 10)
+            ======================================================== */}
+        <ScrollReveal direction="up" distance={35} delay={100}>
+          <div className="py-6 sm:py-8 overflow-hidden select-none">
+            <h1 className="text-[19vw] sm:text-[17vw] font-black text-white leading-none tracking-tight font-sans block text-center sm:text-left transition-transform hover:scale-[1.01] duration-500">
+              pvq.web
+            </h1>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* ========================================================
-            GIANT WORDMARK AT THE BOTTOM (EXACT MATCH TO MRWEB VIDEO 2)
+            BOTTOM ROW: COPYRIGHT, LEGAL LINKS & MEMBER BADGE
             ======================================================== */}
-        <div className="pt-10 -mb-4 overflow-hidden pointer-events-none text-center">
-          <span className="text-[13vw] sm:text-[15vw] font-black text-white/[0.04] leading-none tracking-tighter uppercase font-sans select-none block">
-            pvq.web
-          </span>
-        </div>
+        <ScrollReveal direction="up" distance={20} delay={150}>
+          <div className="pt-6 sm:pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400 border-t border-white/5">
+            <p>© 2026 pvq.web All Rights Reserved By PVQ.</p>
+            
+            <div className="flex items-center gap-6 sm:gap-8">
+              <Link href="/" className="hover:text-white transition-colors">
+                Chính Sách Bảo Mật
+              </Link>
+              <Link href="/" className="hover:text-white transition-colors">
+                Điều Khoản Dịch Vụ
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-2 text-slate-400">
+              <span>Thành viên của</span>
+              <span className="font-bold text-white tracking-wider flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#84cc16]" />
+                PVQ GROUP
+              </span>
+            </div>
+          </div>
+        </ScrollReveal>
 
       </div>
     </footer>
